@@ -1,0 +1,74 @@
+# EGX Report Analyst — project context for Claude Code
+
+Agentic RAG analyst that answers questions about 11 EGX-listed (Egyptian Exchange) companies
+from their official English reports (FY2023–FY2025), with exact numbers and page-level citations.
+Portfolio project for Menna's CV (AI/ML engineer roles; NVIDIA NCP-AAI certified, Nov 2026).
+
+Plan doc (phases, data table, eval plan, progress log): https://claude.ai/artifact/CgUmsWZkxJ7Tzs9WTt6fgd
+Repo: https://github.com/mennaazazyy/egx-report-analyst
+
+## Status (Dec 3, 2026)
+- Phase 0 — data check: DONE. 58 usable English PDFs, ~3,900 pages, 11 companies. See data/manifest.csv.
+- Phase 1 — setup: DONE. venv, Qdrant in Docker, Nemotron 3.5 models, smoke test 5/5, pushed to GitHub.
+- Phase 2 — ingestion + chunking: DONE. 3,539 pages parsed (PyMuPDF; tables via find_tables(), which beat
+  pdfplumber on these PDFs). A fixed 512/64 = 5,393 chunks; B structure-aware = 9,171 chunks (3,013 tables).
+  Run: python scripts/build_chunks.py (reuses data/processed/pages.jsonl; --reparse takes ~11 min).
+- Phase 3 — retrieval: NEXT.
+
+## Phase 2 notes (done)
+- src/ingest/parse.py -> pages of heading/text/table elements; src/ingest/chunk.py -> chunk_fixed / chunk_structure.
+- Both strategies share the same parsed pages, so eval differences come from chunking alone.
+- B chunks never cross a page; A chunks may (page_start/page_end). Eval gold labels = (source_file, page).
+- Known limit: ~2% of tables are wide layouts PyMuPDF merges into few cells -> token-cut fallback.
+- Translation-disclaimer boilerplate removed via BOILERPLATE regex in parse.py (applied to the cache too).
+
+## Phases still to do
+3. Retrieval: embed into Qdrant + BM25 alongside, hybrid merge, rerank top 20 -> top 5, metadata filters (company/year).
+4. Key-numbers table: data/financials.csv built by hand from earnings releases (revenue, net profit, total assets,
+   ROE, sector KPIs) — each row keeps source doc + page. Loaded into SQLite/Postgres.
+5. Agent (LangGraph): plan -> tools (search_reports, query_financials read-only SQL, calculate) -> evaluate context
+   -> re-search (max 2) -> generate with citations -> verify numbers against sources.
+6. Guardrails (NeMo Guardrails): no investment advice, stay on topic, no unsupported numbers.
+7. Evaluation: 50 hand-checked questions (20 lookups, 10 comparisons, 10 text, 5 unanswerable, 5 refusals).
+   Metrics: Recall@5, MRR, number accuracy, RAGAS faithfulness, refusal accuracy, P95 latency.
+   Experiments: chunking A vs B, with/without reranker, plain RAG vs agent.
+8. FastAPI + Streamlit + Docker Compose, README with architecture + results table, demo GIF/video.
+
+## Stack and models (all via NVIDIA API, key in .env)
+| Job | Model | Notes |
+|---|---|---|
+| Embeddings | nvidia/nemotron-3.5-embed-1b | 2048 dims, via langchain_nvidia_ai_endpoints.NVIDIAEmbeddings |
+| Reranker | nvidia/nemotron-3.5-rerank-1b | NOT supported by the langchain lib yet -> use src/retrieval/rerank.py (requests, ai.api.nvidia.com) |
+| LLM | nvidia/nemotron-3.5-lightning-30b-a3b | backup: nvidia/nemotron-3-ultra-550b-a55b |
+Vector DB: Qdrant (docker compose up -d, port 6333). Settings: src/config.py reads .env.
+
+## Gotchas learned the hard way
+- NVIDIA retires hosted models often (nv-embedqa-e5-v5, Llama 3.1/3.3 etc. return 410 Gone).
+  The langchain lib's model list is stale. Truth = https://integrate.api.nvidia.com/v1/models.
+  If a model breaks: run `python scripts/pick_models.py` (reads live list, tests, writes .env).
+- python.org Python on this Mac has no SSL certs for urllib -> use `requests` (certifi) for HTTP.
+- Use `max_completion_tokens`, not `max_tokens`, with ChatNVIDIA.
+- CIB's site blocks scripted downloads; CIB PDFs were downloaded by hand. Juhayna links are dead (dropped).
+- Excluded files: EFIH 2023/2024 financial statements (scanned), EFIH 2025 annual report (Arabic).
+- data/raw/ (PDFs), .env and .env.* are gitignored — never commit them.
+
+## Data
+data/raw/<TICKER>/<year>_<doc_type>.pdf. doc_type in {annual_report, earnings_release, presentation,
+financial_statements, integrated_report}. Tickers: COMI (CIB), HRHO (EFG Holding), ORAS (Orascom Construction),
+MASR (Madinet Masr), GBCO (GB Corp), FAIT (Faisal Islamic Bank), EFIH (e-finance), ETEL (Telecom Egypt),
+ISPH (Ibnsina Pharma), TMGH (Talaat Moustafa), CIEB (Credit Agricole Egypt).
+scripts/check_pdfs.py rebuilds data/manifest.csv (pages, chars/page, scanned/Arabic flags).
+
+## How to run
+source .venv/bin/activate        # Python 3.13 venv
+docker compose up -d             # Qdrant
+python scripts/smoke_test.py     # expects 5/5
+
+## Working with Menna
+- Direct and brief. Act rather than ask lots of questions; one question at a time if needed.
+- Explain new concepts simply and slowly (analogies help); she wants to understand every step well enough
+  to explain it in interviews.
+- She likes ready-to-paste notes blocks for her notebook.
+- Back up a file before editing anything that isn't tracked in git (e.g. .env).
+- Results on the CV must be real measured numbers — never invent metrics.
+- After each phase: commit with a clear message, and suggest updating the progress log in the plan doc.
