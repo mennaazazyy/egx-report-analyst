@@ -13,7 +13,11 @@ Repo: https://github.com/mennaazazyy/egx-report-analyst
 - Phase 2 — ingestion + chunking: DONE. 3,539 pages parsed (PyMuPDF; tables via find_tables(), which beat
   pdfplumber on these PDFs). A fixed 512/64 = 5,393 chunks; B structure-aware = 9,171 chunks (3,013 tables).
   Run: python scripts/build_chunks.py (reuses data/processed/pages.jsonl; --reparse takes ~11 min).
-- Phase 3 — retrieval: NEXT.
+- Phase 3 — retrieval: DONE. Qdrant egx_A (5,393 pts) / egx_B (9,169 pts) + BM25 -> RRF -> rerank top 20 -> 5.
+  src/retrieval/search.py: search(query, strategy, k, mode=hybrid|vector|bm25, use_rerank, ticker, year, doc_type).
+  Rebuild: scripts/embed_chunks.py (resumable, ~30 min, shards in data/processed/emb/) -> scripts/index_qdrant.py.
+  Sanity check (scripts/try_search.py): gold page in top 5 for 5/5 questions on A and B (smoke test, not a metric).
+- Phase 4 — key-numbers table: NEXT.
 
 ## Phase 2 notes (done)
 - src/ingest/parse.py -> pages of heading/text/table elements; src/ingest/chunk.py -> chunk_fixed / chunk_structure.
@@ -48,6 +52,14 @@ Vector DB: Qdrant (docker compose up -d, port 6333). Settings: src/config.py rea
   If a model breaks: run `python scripts/pick_models.py` (reads live list, tests, writes .env).
 - python.org Python on this Mac has no SSL certs for urllib -> use `requests` (certifi) for HTTP.
 - Use `max_completion_tokens`, not `max_tokens`, with ChatNVIDIA.
+- NVIDIA embeddings API: HTTP 422 "content safety screening" false positives on IFRS credit-risk notes.
+  src/retrieval/embed.py embed_robust() bisects the batch, embeds flagged chunks as 2 averaged halves, else skips.
+  Result: A 11 split / 0 skipped; B 8 split / 2 skipped (ETEL slides). Log: data/processed/emb/<A|B>/flagged.json.
+- Embeddings API sends no rate-limit headers; we self-pace at 35 req/min. 100 chunks/call works.
+- Nemotron's tokenizer counts ~1.4x more tokens than tiktoken cl100k (our n_tokens is an estimate).
+- qdrant-client 1.20 removed .search() -> use .query_points().
+- Embeddings: chunks as input_type="passage", questions as "query" (asymmetric model). Context header
+  "Company (TICKER) | FYyyyy | doc type | p.N | Section: ..." is prepended for embedding, BM25 and rerank.
 - CIB's site blocks scripted downloads; CIB PDFs were downloaded by hand. Juhayna links are dead (dropped).
 - Excluded files: EFIH 2023/2024 financial statements (scanned), EFIH 2025 annual report (Arabic).
 - data/raw/ (PDFs), .env and .env.* are gitignored — never commit them.
