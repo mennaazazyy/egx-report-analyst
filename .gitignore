@@ -1,0 +1,13 @@
+# secrets
+.env
+.env.*
+!.env.example
+# environments
+.venv/
+__pycache__/
+*.pyc
+# data (PDFs are downloaded by scripts/download_reports.sh)
+data/raw/
+data/processed/
+qdrant_storage/
+.DS_Store

@@ -1,0 +1,62 @@
+ticker,sector,year,doc_type,pages,chars_per_page,empty_pages,arabic_pct,status,file
+CIEB,Bank,2023,financial_statements,113,3203,1,0,OK,data/raw/CIEB/2023_financial_statements.pdf
+CIEB,Bank,2023,integrated_report,87,8329,0,0,OK,data/raw/CIEB/2023_integrated_report.pdf
+CIEB,Bank,2023,presentation,23,1175,0,0,OK,data/raw/CIEB/2023_presentation.pdf
+CIEB,Bank,2024,earnings_release,4,4633,0,0,OK,data/raw/CIEB/2024_earnings_release.pdf
+CIEB,Bank,2024,financial_statements,111,3156,1,0,OK,data/raw/CIEB/2024_financial_statements.pdf
+CIEB,Bank,2024,integrated_report,90,4094,0,0,OK,data/raw/CIEB/2024_integrated_report.pdf
+CIEB,Bank,2024,presentation,25,1474,0,0,OK,data/raw/CIEB/2024_presentation.pdf
+CIEB,Bank,2025,earnings_release,4,3980,0,0,OK,data/raw/CIEB/2025_earnings_release.pdf
+CIEB,Bank,2025,financial_statements,110,3205,1,0,OK,data/raw/CIEB/2025_financial_statements.pdf
+CIEB,Bank,2025,presentation,22,1422,0,0,OK,data/raw/CIEB/2025_presentation.pdf
+COMI,Bank,2023,annual_report,176,11481,1,0,OK,data/raw/COMI/2023_annual_report.pdf
+COMI,Bank,2024,annual_report,168,11867,0,0,OK,data/raw/COMI/2024_annual_report.pdf
+COMI,Bank,2024,earnings_release,6,4803,0,0,OK,data/raw/COMI/2024_earnings_release.pdf
+COMI,Bank,2025,annual_report,171,12470,0,0,OK,data/raw/COMI/2025_annual_report.pdf
+COMI,Bank,2025,earnings_release,6,4406,0,0,OK,data/raw/COMI/2025_earnings_release.pdf
+EFIH,Fintech,2023,earnings_release,9,4434,0,0,OK,data/raw/EFIH/2023_earnings_release.pdf
+EFIH,Fintech,2023,financial_statements,79,0,79,0,SCANNED - needs OCR,data/raw/EFIH/2023_financial_statements.pdf
+EFIH,Fintech,2023,presentation,27,2430,3,0,OK,data/raw/EFIH/2023_presentation.pdf
+EFIH,Fintech,2024,earnings_release,9,4276,0,0,OK,data/raw/EFIH/2024_earnings_release.pdf
+EFIH,Fintech,2024,financial_statements,74,0,74,0,SCANNED - needs OCR,data/raw/EFIH/2024_financial_statements.pdf
+EFIH,Fintech,2024,presentation,26,2463,3,0,OK,data/raw/EFIH/2024_presentation.pdf
+EFIH,Fintech,2025,annual_report,60,1696,20,99,ARABIC,data/raw/EFIH/2025_annual_report.pdf
+EFIH,Fintech,2025,earnings_release,9,4062,0,0,OK,data/raw/EFIH/2025_earnings_release.pdf
+EFIH,Fintech,2025,financial_statements,75,3265,3,0,OK,data/raw/EFIH/2025_financial_statements.pdf
+EFIH,Fintech,2025,presentation,22,2416,1,0,OK,data/raw/EFIH/2025_presentation.pdf
+ETEL,Telecom,2023,earnings_release,5,2896,0,0,OK,data/raw/ETEL/2023_earnings_release.pdf
+ETEL,Telecom,2024,presentation,22,2950,1,0,OK,data/raw/ETEL/2024_presentation.pdf
+ETEL,Telecom,2025,earnings_release,7,2349,0,0,OK,data/raw/ETEL/2025_earnings_release.pdf
+ETEL,Telecom,2025,presentation,21,3038,2,0,OK,data/raw/ETEL/2025_presentation.pdf
+FAIT,Bank,2024,annual_report,101,3633,1,0,OK,data/raw/FAIT/2024_annual_report.pdf
+FAIT,Bank,2025,annual_report,101,3590,1,0,OK,data/raw/FAIT/2025_annual_report.pdf
+GBCO,Auto / consumer finance,2024,annual_report,92,10392,1,0,OK,data/raw/GBCO/2024_annual_report.pdf
+GBCO,Auto / consumer finance,2025,annual_report,80,14635,2,0,OK,data/raw/GBCO/2025_annual_report.pdf
+HRHO,Financial services,2023,annual_report,224,3683,5,0,OK,data/raw/HRHO/2023_annual_report.pdf
+HRHO,Financial services,2023,earnings_release,44,2882,0,0,OK,data/raw/HRHO/2023_earnings_release.pdf
+HRHO,Financial services,2024,annual_report,120,11224,2,0,OK,data/raw/HRHO/2024_annual_report.pdf
+HRHO,Financial services,2024,earnings_release,46,2728,0,0,OK,data/raw/HRHO/2024_earnings_release.pdf
+HRHO,Financial services,2025,annual_report,132,10063,7,0,OK,data/raw/HRHO/2025_annual_report.pdf
+HRHO,Financial services,2025,earnings_release,47,2863,0,0,OK,data/raw/HRHO/2025_earnings_release.pdf
+HRHO,Financial services,2025,financial_statements,124,3400,3,0,OK,data/raw/HRHO/2025_financial_statements.pdf
+ISPH,Healthcare,2023,presentation,46,1736,2,0,OK,data/raw/ISPH/2023_presentation.pdf
+ISPH,Healthcare,2024,earnings_release,12,3613,0,0,OK,data/raw/ISPH/2024_earnings_release.pdf
+ISPH,Healthcare,2024,presentation,22,3920,1,0,OK,data/raw/ISPH/2024_presentation.pdf
+ISPH,Healthcare,2025,earnings_release,12,3834,0,0,OK,data/raw/ISPH/2025_earnings_release.pdf
+ISPH,Healthcare,2025,financial_statements,38,3127,7,0,OK (some image pages),data/raw/ISPH/2025_financial_statements.pdf
+ISPH,Healthcare,2025,presentation,15,5070,1,0,OK,data/raw/ISPH/2025_presentation.pdf
+MASR,Real estate,2023,annual_report,124,5019,0,0,OK,data/raw/MASR/2023_annual_report.pdf
+MASR,Real estate,2024,annual_report,119,7147,3,0,OK,data/raw/MASR/2024_annual_report.pdf
+MASR,Real estate,2024,earnings_release,12,3793,0,0,OK,data/raw/MASR/2024_earnings_release.pdf
+MASR,Real estate,2025,annual_report,120,6358,9,0,OK,data/raw/MASR/2025_annual_report.pdf
+ORAS,Construction,2023,annual_report,126,7376,2,0,OK,data/raw/ORAS/2023_annual_report.pdf
+ORAS,Construction,2023,earnings_release,4,5286,0,0,OK,data/raw/ORAS/2023_earnings_release.pdf
+ORAS,Construction,2024,annual_report,272,2416,16,0,OK,data/raw/ORAS/2024_annual_report.pdf
+ORAS,Construction,2024,earnings_release,4,5347,0,0,OK,data/raw/ORAS/2024_earnings_release.pdf
+ORAS,Construction,2025,annual_report,111,8324,2,0,OK,data/raw/ORAS/2025_annual_report.pdf
+ORAS,Construction,2025,earnings_release,5,4485,0,0,OK,data/raw/ORAS/2025_earnings_release.pdf
+TMGH,Real estate,2023,earnings_release,7,4655,0,3,OK,data/raw/TMGH/2023_earnings_release.pdf
+TMGH,Real estate,2023,financial_statements,58,3474,5,0,OK,data/raw/TMGH/2023_financial_statements.pdf
+TMGH,Real estate,2023,presentation,16,4216,1,0,OK,data/raw/TMGH/2023_presentation.pdf
+TMGH,Real estate,2024,earnings_release,7,5915,0,2,OK,data/raw/TMGH/2024_earnings_release.pdf
+TMGH,Real estate,2025,financial_statements,64,3635,5,0,OK,data/raw/TMGH/2025_financial_statements.pdf

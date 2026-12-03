@@ -1,0 +1,20 @@
+# core
+python-dotenv>=1.0
+pandas>=2.2
+# ingestion
+pymupdf>=1.24
+pdfplumber>=0.11
+# retrieval
+qdrant-client>=1.12
+rank-bm25>=0.2.2
+langchain-nvidia-ai-endpoints>=0.3
+# agent
+langgraph>=0.2
+langchain-core>=0.3
+# app
+fastapi>=0.115
+uvicorn>=0.30
+streamlit>=1.38
+# later phases (uncomment when we get there)
+# nemoguardrails>=0.11
+# ragas>=0.2
