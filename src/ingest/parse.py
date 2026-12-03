@@ -19,6 +19,26 @@ REPEAT_PAGE_SHARE = 0.4      # a line on >40% of pages is a running header/foote
 
 _NUM_ONLY = re.compile(r"^[\s\-–\d.,%()|/]*$")
 
+# Known boilerplate that appears on too few pages to be caught as a running header.
+# Variants seen: "Translation From Orginally Issued In Arabic" (sic), "Translation of consolidated
+# financial statements originally issued in Arabic", and split header fragments.
+BOILERPLATE = re.compile(
+    r"(?:translation\s+(?:of|from)\s+(?:consolidated\s+)?(?:financial\s+statements\s+)?)?"
+    r"or\w*\s+issued\s+in\s+arabic"
+    r"|translation\s+of\s+financial\s+statements",
+    re.I,
+)
+
+
+def drop_boilerplate(pages: list[dict]) -> list[dict]:
+    """Remove known boilerplate text from parsed pages (works on the pages.jsonl cache too)."""
+    for p in pages:
+        for e in p["elements"]:
+            if e["type"] != "table":
+                e["text"] = re.sub(r"\s{2,}", " ", BOILERPLATE.sub("", e["text"])).strip()
+        p["elements"] = [e for e in p["elements"] if e["text"]]
+    return pages
+
 
 def _clean(s: str) -> str:
     s = s.replace("­", "")                       # soft hyphen
@@ -154,6 +174,7 @@ def parse_pdf(path: str) -> list[dict]:
 
     out = []
     for n, els in pages:
+        els = drop_boilerplate([{"elements": els}])[0]["elements"]
         if sum(len(e["text"]) for e in els) < MIN_PAGE_CHARS:
             continue
         out.append({"page": n, "elements": [{"type": e["type"], "text": e["text"]} for e in els]})

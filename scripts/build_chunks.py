@@ -24,6 +24,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from src.config import DATA_PROCESSED, MANIFEST, ROOT  # noqa: E402
 from src.ingest.chunk import chunk_fixed, chunk_structure  # noqa: E402
+from src.ingest.parse import drop_boilerplate  # noqa: E402
 
 COMPANIES = {
     "COMI": "Commercial International Bank (CIB)",
@@ -123,6 +124,8 @@ def main() -> None:
         total = int(usable["pages"].sum())
         print(f"Kept {len(pages):,} of {total:,} pages ({total - len(pages)} had no usable text)")
 
+    pages = drop_boilerplate(pages)   # also applied to an older cache
+    pages = [p for p in pages if p["elements"]]
     n_tables = sum(e["type"] == "table" for p in pages for e in p["elements"])
     print(f"Tables found: {n_tables:,}")
 
