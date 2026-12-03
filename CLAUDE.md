@@ -17,7 +17,9 @@ Repo: https://github.com/mennaazazyy/egx-report-analyst
   src/retrieval/search.py: search(query, strategy, k, mode=hybrid|vector|bm25, use_rerank, ticker, year, doc_type).
   Rebuild: scripts/embed_chunks.py (resumable, ~30 min, shards in data/processed/emb/) -> scripts/index_qdrant.py.
   Sanity check (scripts/try_search.py): gold page in top 5 for 5/5 questions on A and B (smoke test, not a metric).
-- Phase 4 — key-numbers table: NEXT.
+- Phase 4 — key-numbers table: IN PROGRESS. LLM drafts done (data/financials_draft.csv: 213 targets,
+  178 drafted, 126 pass auto-checks). NEXT: Menna reviews (scripts/review_financials.py), then
+  scripts/build_financials_db.py -> data/financials.csv + data/financials.db + data/extraction_accuracy.json.
 
 ## Phase 2 notes (done)
 - src/ingest/parse.py -> pages of heading/text/table elements; src/ingest/chunk.py -> chunk_fixed / chunk_structure.
@@ -58,6 +60,10 @@ Vector DB: Qdrant (docker compose up -d, port 6333). Settings: src/config.py rea
 - Embeddings API sends no rate-limit headers; we self-pace at 35 req/min. 100 chunks/call works.
 - Nemotron's tokenizer counts ~1.4x more tokens than tiktoken cl100k (our n_tokens is an estimate).
 - qdrant-client 1.20 removed .search() -> use .query_points().
+- The LLM (nemotron-3.5-lightning) is a reasoning model: with a small max_completion_tokens it spends everything
+  on reasoning and returns ''. Disable with model_kwargs={"chat_template_kwargs": {"enable_thinking": False}}
+  (a "/no_think" system prompt does NOT work).
+- Egyptian pound appears as EGP, LE and L.E. in the reports.
 - Embeddings: chunks as input_type="passage", questions as "query" (asymmetric model). Context header
   "Company (TICKER) | FYyyyy | doc type | p.N | Section: ..." is prepended for embedding, BM25 and rerank.
 - CIB's site blocks scripted downloads; CIB PDFs were downloaded by hand. Juhayna links are dead (dropped).

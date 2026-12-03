@@ -11,3 +11,6 @@ data/raw/
 data/processed/
 qdrant_storage/
 .DS_Store
+
+# rebuilt from data/financials.csv by scripts/build_financials_db.py
+data/financials.db

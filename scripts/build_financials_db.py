@@ -1,0 +1,78 @@
+"""Phase 4, step 4: reviewed rows -> data/financials.csv + data/financials.db + extraction accuracy.
+
+    python scripts/build_financials_db.py
+
+Only human-reviewed rows with a value go in. Every final number is checked once more against the
+PDF page it cites (this also catches typos in manual corrections).
+"""
+from __future__ import annotations
+
+import json
+import sqlite3
+import sys
+import warnings
+from pathlib import Path
+
+import pandas as pd
+
+warnings.filterwarnings("ignore")
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from src.config import ROOT  # noqa: E402
+from src.financials.db import DB_PATH  # noqa: E402
+from src.financials.extract import auto_check, load_metrics, parse_number, value_in_millions  # noqa: E402
+
+sys.path.insert(0, str(ROOT / "scripts"))
+from review_financials import DRAFT, load_reviews, print_stats, stats  # noqa: E402
+
+FINAL = ROOT / "data" / "financials.csv"
+ACCURACY = ROOT / "data" / "extraction_accuracy.json"
+HAS_VALUE = {"correct", "wrong_value", "wrong_unit", "wrong_page", "found_by_human"}
+
+
+def main() -> None:
+    draft = pd.read_csv(DRAFT).set_index("row_id")
+    reviews = pd.DataFrame(load_reviews().values())
+    if reviews.empty:
+        sys.exit("No reviews yet -> run scripts/review_financials.py first")
+    rows = reviews[reviews["verdict"].isin(HAS_VALUE)].copy()
+
+    out = []
+    for _, r in rows.iterrows():
+        d = draft.loc[r["row_id"]]
+        page = int(float(r["page"]))
+        value = parse_number(r["value_raw"])
+        problems = auto_check(r["value_raw"], "", r["source_file"], page)
+        out.append({
+            "ticker": d["ticker"], "company": d["company"], "sector": d["sector"],
+            "fiscal_year": int(d["fiscal_year"]), "metric": d["metric"],
+            "value": value, "value_raw": r["value_raw"], "currency": r["currency"], "scale": r["scale"],
+            "value_mn": value_in_millions(value, r["scale"]),
+            "source_file": r["source_file"], "page": page, "source_note": d["source_note"],
+            "llm_quote": d["llm_quote"] if r["verdict"] == "correct" else "",
+            "review_verdict": r["verdict"], "verified_by": "human",
+            "final_check": "; ".join(problems) or "ok",
+        })
+    df = pd.DataFrame(out).sort_values(["ticker", "fiscal_year", "metric"])
+
+    bad = df[df["final_check"] != "ok"]
+    if len(bad):
+        print(f"⚠ {len(bad)} final rows whose number is NOT on the cited page (typo in a correction?):")
+        print(bad[["ticker", "fiscal_year", "metric", "value_raw", "source_file", "page"]].to_string(index=False))
+
+    df.to_csv(FINAL, index=False)
+    DB_PATH.unlink(missing_ok=True)
+    with sqlite3.connect(DB_PATH) as con:
+        df.drop(columns=["final_check"]).to_sql("financials", con, index=False)
+        load_metrics().drop(columns=["search_query"]).to_sql("metrics", con, index=False)
+        con.execute("CREATE INDEX ix_fin ON financials(ticker, fiscal_year, metric)")
+    print(f"Wrote {FINAL.name} ({len(df)} rows) and {DB_PATH.name} "
+          f"(tables: financials, metrics)")
+
+    s = stats(pd.read_csv(DRAFT))
+    ACCURACY.write_text(json.dumps(s, indent=2))
+    print_stats(s)
+    print(f"Saved {ACCURACY.name}")
+
+
+if __name__ == "__main__":
+    main()

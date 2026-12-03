@@ -1,0 +1,11 @@
+metric,label,applies_to,unit_type,definition,search_query
+revenue,Revenue / total operating income,all,money,"Total revenue for the full fiscal year. For banks and financial firms that report no revenue line: total operating income (net interest income + fees + other operating income). Consolidated, as reported.",total revenue / total operating income for the full year
+net_profit,Net profit attributable to shareholders,all,money,"Net profit (net income) for the full fiscal year attributable to the parent's shareholders / owners of the bank. Consolidated. If only one net profit line exists, use it.",net profit attributable to shareholders for the full year
+total_assets,Total assets,all,money,"Total assets on the consolidated balance sheet at fiscal year end.",total assets balance sheet at year end
+total_equity,Total equity,all,money,"Total equity on the consolidated balance sheet at fiscal year end (the 'Total equity' line, including non-controlling interests if that is how it is reported).",total equity balance sheet at year end
+roe,Return on equity,all,percent,"Return on (average) equity for the full year, exactly as the company reports it. Do not calculate it yourself.",return on equity ROE ROAE
+npl_ratio,Non-performing loans ratio,Bank,percent,"Non-performing loans (NPL) as a percentage of gross loans at fiscal year end, as reported.",non-performing loans NPL ratio
+car,Capital adequacy ratio,Bank,percent,"Total capital adequacy ratio (CAR) at fiscal year end, as reported.",capital adequacy ratio CAR
+ebitda,EBITDA,Construction;Telecom;Fintech;Healthcare;Real estate;Auto / consumer finance,money,"EBITDA for the full fiscal year, as reported (use adjusted EBITDA only if that is the only EBITDA figure given).",EBITDA for the full year
+contracted_sales,Contracted / net sales,Real estate,money,"Value of new contracted (net) real-estate sales signed during the fiscal year, as reported.",contracted sales net sales value for the year
+backlog,Backlog,Construction,money,"Order backlog at fiscal year end, as reported (consolidated; not pro-forma including equity-accounted investees).",backlog at year end
