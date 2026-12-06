@@ -67,22 +67,24 @@
     },
     "auto_verified": {
       "size": 93,
-      "reviewed": 90,
+      "reviewed": 93,
       "verdicts": {
         "correct": 69,
-        "wrong_value": 13,
-        "wrong_unit": 8
+        "wrong_value": 15,
+        "wrong_unit": 8,
+        "not_reported": 1
       },
       "by_reviewer": {
-        "claude": 90
+        "claude": 90,
+        "human": 3
       },
-      "pending_needs_human": 3,
+      "pending_needs_human": 0,
       "fully_correct": 69,
-      "accuracy_fully_correct": 0.767,
-      "accuracy_value_and_unit": 0.767,
+      "accuracy_fully_correct": 0.742,
+      "accuracy_value_and_unit": 0.742,
       "ci95_fully_correct": [
-        0.669,
-        0.842
+        0.645,
+        0.82
       ]
     }
   },
@@ -98,8 +100,8 @@
       4.9,
       27.6
     ],
-    "measured_accuracy": 0.767,
-    "measured_on": 90,
+    "measured_accuracy": 0.742,
+    "measured_on": 93,
     "measured_inside_ci95": true
   },
   "second_check": {
@@ -111,14 +113,14 @@
   },
   "llm_accuracy_all_drafts_measured": {
     "correct": 105,
-    "decided": 175,
+    "decided": 178,
     "of_drafts": 178,
-    "accuracy": 0.6,
+    "accuracy": 0.59,
     "ci95": [
-      0.526,
-      0.67
+      0.516,
+      0.66
     ],
-    "pending_needs_human": 3,
+    "pending_needs_human": 0,
     "note": "every drafted row checked against its page (human or Claude); needs_human rows excluded"
   },
   "llm_accuracy_all_drafts_estimate": {
@@ -131,7 +133,7 @@
   },
   "by_reviewer": {
     "claude": 121,
-    "human": 54
+    "human": 57
   },
   "claude_review": {
     "rows": 171,
@@ -146,6 +148,6 @@
     "wrong_calls": 60,
     "wrong_calls_checked_by_human": 39,
     "human_agreed_same_verdict": 37,
-    "pending_needs_human": 3
+    "pending_needs_human": 0
   }
 }

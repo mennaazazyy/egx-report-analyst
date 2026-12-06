@@ -17,20 +17,20 @@ Repo: https://github.com/mennaazazyy/egx-report-analyst
   src/retrieval/search.py: search(query, strategy, k, mode=hybrid|vector|bm25, use_rerank, ticker, year, doc_type).
   Rebuild: scripts/embed_chunks.py (resumable, ~30 min, shards in data/processed/emb/) -> scripts/index_qdrant.py.
   Sanity check (scripts/try_search.py): gold page in top 5 for 5/5 questions on A and B (smoke test, not a metric).
-- Phase 4 — key-numbers table: IN PROGRESS. LLM drafts done (data/financials_draft.csv: 213 targets,
+- Phase 4 — key-numbers table: DONE. LLM drafts done (data/financials_draft.csv: 213 targets,
   178 drafted, 126 pass auto-checks). Risk-based review (scripts/plan_review.py -> data/review_plan.csv):
   Ultra 550B second-checks passed rows (FY column, full year, + its value must match the claim).
   Groups: failed_autocheck 52, flagged_second_check 3, random_sample 30 (seed 42), auto_verified 93, not_found 35.
-  Review: every drafted row now has a page-image check. Menna answered 54 rows + checked Claude's first 47 flags
-  (agreed with 37/39 of Claude's "wrong" calls). Claude (data/claude_review.csv, reviewer=claude) reviewed the rest,
-  incl. all 93 auto_verified rows: 69 correct, 13 wrong_value, 8 wrong_unit, 3 needs_human. Human answers override.
-  Measured: auto_verified 76.7% (69/90) vs 86.7% estimated from the sample (inside its 70-95% CI);
-  LLM accuracy over all drafts 60.0% measured (105/175) vs 65.5% stratified estimate. Errors: scale (L.E./thousands),
+- Phase 4 status: DONE. Every drafted row has a page-image check. Menna: 47 rows in the table (incl. her
+  definition calls for CIEB 2023/24 revenue = segment-note total, TMGH 2024 EBITDA = not_reported); Claude: 121
+  (data/claude_review.csv, reviewer=claude; Menna accepted Claude's remaining 21 "wrong" calls unchecked, so they
+  stay labelled claude). Human answers override Claude's.
+  Measured: auto_verified 74.2% (69/93) vs 86.7% estimated from the 30-row sample (inside its 70-95% CI);
+  LLM accuracy over all 178 drafts 59.0% measured vs 65.5% stratified estimate. Errors: scale (L.E./thousands),
   total vs attributable profit, standalone vs consolidated (MASR 2024, CIEB), NCI/segment columns.
-  Sanity check src/financials/checks.py: flags >10x jumps between consecutive years (jump_flag column) -> now 0.
-  Build: scripts/build_financials_db.py -> data/financials.csv (166 rows; verification = human | claude) + .db +
+  Sanity check src/financials/checks.py: flags >10x jumps between consecutive years (jump_flag column) -> 0 hits.
+  Build: scripts/build_financials_db.py -> data/financials.csv (168 rows; verification = human | claude) + .db +
   extraction_accuracy.json. Known false alarm: TMGH 2023 net profit p.7 is a scanned page.
-  NEXT: Menna runs scripts/review_financials.py --claude-flags (24 left: 3 needs_human + 21 wrong), rebuild, Phase 5.
   Definitions decided: total_equity incl. NCI; net profit = attributable; consolidated statements (FAIT: bank-only,
   the only ones we have); CIB revenue = net operating income; CIEB revenue = segment-note total.
 
