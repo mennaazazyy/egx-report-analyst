@@ -30,6 +30,8 @@ from src.financials.extract import load_metrics, normalize_currency, normalize_s
 DRAFT = ROOT / "data" / "financials_draft.csv"
 PLAN = ROOT / "data" / "review_plan.csv"
 REVIEW = ROOT / "data" / "financials_review.csv"
+CORRECTIONS = ROOT / "data" / "review_corrections.csv"   # fixes to review answers; applied last
+CURRENCIES = {"EGP", "USD", "EUR", "%"}
 IMG_DIR = DATA_PROCESSED / "review_pages"
 FIELDS = ["row_id", "verdict", "value_raw", "currency", "scale", "source_file", "page", "note",
           "llm_value_raw", "llm_currency", "llm_scale", "llm_source_file", "llm_page", "auto_check",
@@ -40,10 +42,14 @@ SHUFFLE_SEED = 7
 
 # ----------------------------------------------------------------- helpers
 def load_reviews() -> dict[str, dict]:
-    if not REVIEW.exists():
-        return {}
-    with REVIEW.open(encoding="utf-8") as fh:
-        return {r["row_id"]: r for r in csv.DictReader(fh)}   # last answer per row wins
+    """Review answers (last answer per row wins), then corrections on top (corrections ALWAYS win,
+    whatever their timestamp, so a late answer from an old session can't undo a correction)."""
+    out = {}
+    for path in (REVIEW, CORRECTIONS):
+        if path.exists():
+            with path.open(encoding="utf-8") as fh:
+                out.update({r["row_id"]: r for r in csv.DictReader(fh)})
+    return out
 
 
 def save_review(row: dict) -> None:
@@ -96,6 +102,16 @@ def ask(prompt: str, default: str = "") -> str:
     return ans or default
 
 
+def ask_valid(prompt: str, default: str, parse) -> str:
+    """Ask until parse(answer) gives a valid value (input validation: a note typed into the
+    currency prompt is rejected instead of being saved as the currency)."""
+    while True:
+        val = parse(ask(prompt, default))
+        if val:
+            return val
+        print("    ✗ not a valid answer, try again")
+
+
 def classify(llm: dict, final: dict) -> str:
     """Which part of the LLM's answer was wrong (first match wins: value > unit > page)."""
     def num(s):
@@ -133,6 +149,8 @@ def review_drafts(df: pd.DataFrame, labels: dict, open_it: bool) -> None:
     print(f"Risk-based review: {total} rows ({', '.join(f'{g}: {(todo_all.review_group == g).sum()}' for g in HUMAN_GROUPS)}).")
     print(f"{total - len(rows)} already reviewed, {len(rows)} to go. Answers save instantly; [q] to stop any time.")
     for i, (_, r) in enumerate(rows.iterrows(), total - len(rows) + 1):
+        if r["row_id"] in load_reviews():      # answered meanwhile (another session) -> don't ask twice
+            continue
         llm = {"llm_value_raw": r["llm_value_raw"], "llm_currency": nz(r["llm_currency"]),
                "llm_scale": nz(r["llm_scale"]), "llm_source_file": r["llm_source_file"],
                "llm_page": int(r["llm_page"]), "auto_check": r["auto_check"], "review_group": r["review_group"]}
@@ -178,16 +196,24 @@ def review_drafts(df: pd.DataFrame, labels: dict, open_it: bool) -> None:
                 final["page"] = int(ask("page", str(show_pg)))
                 verdict = classify(llm, final)
             elif k == "n":
-                v = ask("correct value exactly as printed, or x if the report doesn't state it", "x")
+                # Enter keeps the LLM's value (common case: value right, unit or page wrong).
+                # 'x' must be typed on purpose: it records that the LLM reported a number the report doesn't state.
+                v = ask("correct value exactly as printed (Enter = keep it; x = report doesn't state it)",
+                        r["llm_value_raw"])
                 if v.lower() == "x":
                     verdict, final = "not_reported", {k2: "" for k2 in final}
                 else:
                     final["value_raw"] = v
-                    final["currency"] = normalize_currency(ask("currency (EGP/USD/%)", final["currency"])) or ""
-                    final["scale"] = normalize_scale(ask("scale (thousands/millions/billions/percent)", final["scale"]),
-                                                     final["currency"]) or ""
+                    # short answers only: the normalizers match fragments ("colu-mn" -> millions),
+                    # so a sentence typed by mistake must be rejected before it reaches them
+                    final["currency"] = ask_valid(
+                        "currency (EGP/USD/EUR/%)", final["currency"],
+                        lambda s: normalize_currency(s) if len(s.split()) <= 2 and normalize_currency(s) in CURRENCIES else None)
+                    final["scale"] = ask_valid(
+                        "scale (units/thousands/millions/billions/percent)", final["scale"],
+                        lambda s: normalize_scale(s, final["currency"]) if len(s.split()) <= 3 else None)
                     final["source_file"] = ask("source file", show_file)
-                    final["page"] = int(ask("page", str(show_pg)))
+                    final["page"] = int(ask_valid("page", str(show_pg), lambda s: s if s.isdigit() else None))
                     verdict = classify(llm, final)
             else:
                 print("    ? type y, n, p, o, s or q")
