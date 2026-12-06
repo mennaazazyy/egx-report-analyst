@@ -1,0 +1,214 @@
+row_id,review_group,auto_check,second_check,second_check_value,second_check_reason
+CIEB_2023_car,auto_verified,ok,agree,18.5%,"The Capital Adequacy Ratio of 18.5% is presented in the Financial Highlights as at 31 December 2023, confirming it is the FY2023 year-end figure."
+CIEB_2023_net_profit,failed_autocheck,number not on page,not_run,,
+CIEB_2023_npl_ratio,auto_verified,ok,agree,3.1%,"The NPL ratio of 3.1% is shown in the financial highlights as at 31 December 2023, representing the full fiscal year 2023 year-end figure."
+CIEB_2023_revenue,auto_verified,ok,agree,EGP 8.87B,"The 2023 integrated report's financial highlights section lists Revenue as EGP 8.87B, which is presented in the context of the full fiscal year 2023."
+CIEB_2023_roe,random_sample,ok,agree,42.1%,"The page explicitly states 'The following figures provide a snapshot of our financial performance in 2023:' and lists '42.1% Return on Equity (ROE)' as one of those figures, confirming it is the full-year FY2023 value."
+CIEB_2023_total_assets,random_sample,ok,agree,EGP 106.18B,"The page presents financial highlights for 2023, and the Total Assets figure of EGP 106.18B is explicitly listed as part of the 2023 snapshot."
+CIEB_2023_total_equity,auto_verified,ok,agree,EGP 14.49B,"The financial highlights section of the 2023 integrated report lists Equity as EGP 14.49B, which represents the year-end total equity for fiscal year 2023."
+CIEB_2024_car,auto_verified,ok,agree,20.05%,"The value 20.05% appears in the column for 31 December 2024, which is the fiscal year-end 2024, and represents the full-year capital adequacy ratio."
+CIEB_2024_net_profit,failed_autocheck,number not on page; quote not verbatim,not_run,,
+CIEB_2024_npl_ratio,auto_verified,ok,agree,2.0%,"The table in the 12-month 2024 press release shows a Non-performing Loans Ratio of 2.0% under the Dec-24 column, which represents the fiscal year-end 2024 figure."
+CIEB_2024_revenue,auto_verified,ok,agree,"13,751","The value 13,751 EGP million appears in the Dec-24 (12M24) column of the Income Statement table for Net Banking Income, which represents the full fiscal year 2024 total operating income."
+CIEB_2024_roe,auto_verified,ok,agree,44.6%,"The value 44.6% appears in the Dec-24 column of the Financial Indicators table for Return on Equity ROAE, which represents the full fiscal year 2024 as indicated by the '12 Month 2024' press release title."
+CIEB_2024_total_assets,auto_verified,ok,agree,"126,897,949","The claimed value appears in the 31 December 2024 column of the consolidated statement of financial position, which represents the fiscal year-end 2024 full-year balance."
+CIEB_2024_total_equity,random_sample,ok,agree,"21,446,117","The value 21,446,117 appears in the 31 December 2024 column of the consolidated statement of financial position, which is the fiscal year-end balance for the full year 2024."
+CIEB_2025_car,failed_autocheck,number not on page; quote not verbatim,not_run,,
+CIEB_2025_net_profit,auto_verified,ok,agree,"6,960,041","The value 6,960,041 appears in the 'Profit for the year' line under the 31 December 2025 column, which represents the full fiscal year 2025 consolidated net profit."
+CIEB_2025_npl_ratio,random_sample,ok,agree,2.2%,"The NPL ratio of 2.2% appears in the main highlights for the year ending December 31, 2025, which is explicitly the full fiscal year 2025 (12 months ending December 31, 2025)."
+CIEB_2025_revenue,random_sample,ok,agree,"13,148,172","The table header states '31 December 2025' and the 'Revenues of the sector activity' total line shows 13,148,172 thousand EGP for the full fiscal year 2025."
+CIEB_2025_roe,failed_autocheck,quote not verbatim,not_run,,
+CIEB_2025_total_assets,auto_verified,ok,agree,"145,892,405","The claimed value 145,892,405 appears in the 31/12/2025 column of the Consolidated Statement of Financial Position, which is the fiscal year-end 2025 full-year balance."
+CIEB_2025_total_equity,failed_autocheck,quote not verbatim,not_run,,
+COMI_2023_car,auto_verified,ok,agree,26.2%,"The table shows Capital adequacy ratio (%) as 26.2% in the first column, which corresponds to FY2023 (evidenced by Net profit for the year 24,254,227 in the same column), and represents the year-end ratio for the full fiscal year."
+COMI_2023_net_profit,random_sample,ok,agree,"29,634,542","The value appears in the 'Profit for the year' row under the Dec.31, 2023 column in the geographical segment table, representing full-year consolidated net profit."
+COMI_2023_npl_ratio,auto_verified,ok,agree,3.59%,"The text states 'NPLs of the gross loan portfolio of 3.59%, down from 4.86% by year-end 2022' in the 2023 Financial Position section, confirming the 3.59% figure is for fiscal year-end 2023."
+COMI_2023_revenue,auto_verified,ok,agree,"52,412,050","The value 52,412,050 appears in the 'Dec.31, 2023' column for 'Revenue according to geographical segment' (Cairo segment), which represents full-year 2023 data."
+COMI_2023_roe,auto_verified,ok,agree,39.7%,"The text states 'Return on average equity (ROAE) recorded 39.7% on a consolidated basis (post-profit appropriation) compared to 25.1% in 2022' within the 'CIB Performance FY 2023' section, confirming it is the full-year 2023 figure."
+COMI_2023_total_assets,flagged_second_check,ok,disagree,"834,866,099","The claimed value 776,593,063 appears in the Dec.31, 2023 column for the Cairo geographical segment, which is a year-end balance, but the consolidated total assets for FY2023 is 834,866,099."
+COMI_2023_total_equity,auto_verified,ok,agree,"90,481,393","The value 90,481,393 appears in the 'Total equity and net profit for the year' line for December 31, 2023 in the consolidated statement of financial position, which is the year-end balance for the full fiscal year 2023."
+COMI_2024_car,auto_verified,ok,agree,24.1%,"The table shows Capital adequacy ratio (%) for Dec. 31, 2024 as 24.1%, which is the full fiscal year 2024 year-end figure."
+COMI_2024_net_profit,auto_verified,ok,agree,EGP 55.2 billion,The earnings release headline and the Full-Year 2024 Consolidated Financial Results section both state net income of EGP 55.2 billion for full-year 2024.
+COMI_2024_npl_ratio,auto_verified,ok,agree,3.30%,"The value 3.30% appears in the FY24 column for NPLs-to-Gross Loans in the first Financial Indicators table, which represents the full fiscal year 2024."
+COMI_2024_revenue,random_sample,ok,agree,EGP 99.0 billion,The press release headline and the Full-Year 2024 Consolidated Financial Results section both state consolidated revenue of EGP 99.0 billion for full-year 2024.
+COMI_2024_roe,auto_verified,ok,agree,49.5%,The earnings release explicitly states 'Full-Year 2024 Consolidated Financial Results ... ROAE2 of 49.5%' confirming the figure is for fiscal year 2024 and the full year.
+COMI_2024_total_assets,random_sample,ok,agree,"1,214,973 EGP millions","The claimed value appears in the Dec-24 column of the consolidated balance sheet, which represents the fiscal year-end 2024 full-year total assets."
+COMI_2024_total_equity,random_sample,ok,agree,"152,636","The claimed value 152,636 matches the 'Shareholders’ Equity & Net Profit' line for Dec-24 (FY2024 year-end) in the consolidated balance sheet."
+COMI_2025_car,random_sample,ok,agree,27.3%,"The table shows a capital adequacy ratio of 27.3% in the Dec. 31, 2025 column, which represents the fiscal year-end 2025 full-year figure."
+COMI_2025_net_profit,auto_verified,ok,agree,82.2 billion EGP,"The earnings release explicitly states 'FULL-YEAR 2025 CONSOLIDATED REVENUE OF EGP 117 BILLION AND NET INCOME OF EGP 82.2 BILLION' and under 'Full-Year 2025 Consolidated Financial Results' lists 'Net income of EGP 82.2 billion, up 49% YoY'."
+COMI_2025_npl_ratio,random_sample,ok,agree,1.71%,"The value 1.71% appears in the FY25 column for NPLs-to-Gross Loans, which represents the full fiscal year 2025 year-end ratio."
+COMI_2025_revenue,auto_verified,ok,agree,EGP 117 billion,The headline and Full-Year 2025 section both explicitly state consolidated revenue of EGP 117 billion for full-year 2025.
+COMI_2025_roe,auto_verified,ok,agree,48.3%,"The table shows Return on Average Common Equity (ROAE) of 48.3% in the FY25 Consolidated column, which represents the full fiscal year 2025."
+COMI_2025_total_assets,failed_autocheck,unknown scale,not_run,,
+COMI_2025_total_equity,failed_autocheck,unknown scale,not_run,,
+EFIH_2023_ebitda,auto_verified,ok,agree,"EGP 1,836.6 million","The page displays 'FY2023 Financial Highlights' with EBITDA of EGP 1,836.6 million, confirming it is the full-year fiscal 2023 figure."
+EFIH_2023_net_profit,random_sample,ok,agree,"EGP 1,257.7 million",The value appears under 'FY2023 Financial Highlights' as 'Net Profit After NCI' which corresponds to net profit attributable to shareholders for the full fiscal year 2023.
+EFIH_2023_revenue,auto_verified,ok,agree,"EGP 3,898.6 million","The value appears under 'FY2023 Financial Highlights' labeled 'Consolidated Revenues', confirming it is the full-year FY2023 revenue."
+EFIH_2023_roe,failed_autocheck,number not on page,not_run,,
+EFIH_2023_total_assets,failed_autocheck,number not on page,not_run,,
+EFIH_2023_total_equity,failed_autocheck,number not on page,not_run,,
+EFIH_2024_ebitda,auto_verified,ok,agree,"2,450.5 EGP millions","The text explicitly states 'EBITDA rose by 33.4% y-o-y to EGP 2,450.5 million in FY2024' within the 'Consolidated Financial Performance in FY2024' section, confirming the figure is for the full fiscal year 2024."
+EFIH_2024_net_profit,failed_autocheck,quote not verbatim,not_run,,
+EFIH_2024_revenue,auto_verified,ok,agree,"5,209.5 EGP millions","The text explicitly states 'The Group’s consolidated revenues reached EGP 5,209.5 million in FY2024', confirming the value is for fiscal year 2024 and the full year."
+EFIH_2024_roe,not_found,not_found,not_run,,
+EFIH_2024_total_assets,auto_verified,ok,agree,"9,058 EGP millions","The value 9,058 appears in the FY2024 column of the Historical Summary Balance Sheet, which presents full-year consolidated balance sheet figures at fiscal year-end."
+EFIH_2024_total_equity,auto_verified,ok,agree,"6,837","The table shows a Historical Summary Balance Sheet with columns for FY2021-FY2024, and Total Owners Equity for FY2024 is 6,837 EGP mn, which is a year-end balance sheet figure for the full fiscal year."
+EFIH_2025_ebitda,failed_autocheck,number not on page,not_run,,
+EFIH_2025_net_profit,auto_verified,ok,agree,2 405 402 468,"The value appears in the 2025 column of the consolidated statement of profit or loss for the financial year ended December 31, 2025, under 'Owners of the company', which represents net profit attributable to shareholders for the full fiscal year 2025."
+EFIH_2025_revenue,auto_verified,ok,agree,6 773 084 743,"The revenue figure 6,773,084,743 appears in the 2025 column of the consolidated statement of profit or loss for the financial year ended December 31, 2025, which represents the full fiscal year."
+EFIH_2025_roe,flagged_second_check,ok,disagree,,"The 14.85% figure appears in the December 31, 2024 column for 'Net liability: total equity percentage', not in the FY2025 column, and it is a leverage ratio, not return on equity."
+EFIH_2025_total_assets,failed_autocheck,number not on page,not_run,,
+EFIH_2025_total_equity,failed_autocheck,unknown scale,not_run,,
+ETEL_2023_ebitda,auto_verified,ok,agree,22.7bn EGP,"The text bullet under 'FY 2023' states 'EBITDA up 30% YoY, landing at EGP 22.7bn', confirming the figure is for full fiscal year 2023."
+ETEL_2023_net_profit,auto_verified,ok,agree,11.5bn EGP,"The text under the 'FY 2023' heading states 'Net profit increased by 25% YoY to reach EGP 11.5bn,' confirming the figure for the full fiscal year 2023."
+ETEL_2023_revenue,failed_autocheck,number not on page,not_run,,
+ETEL_2023_roe,not_found,not_found,not_run,,
+ETEL_2023_total_assets,auto_verified,ok,agree,"150,640","The balance sheet summary table lists Total Assets of 150,640 EGP mn in the FY 23 column, confirming the full-year 2023 year-end figure."
+ETEL_2023_total_equity,auto_verified,ok,agree,"50,885 EGP millions","The balance sheet summary table shows Total Shareholder Equity of 50,885 EGP mn in the FY 23 column, which corresponds to fiscal year 2023 year-end."
+ETEL_2024_ebitda,auto_verified,ok,agree,"32,953 EGP millions","The EBITDA value 32,953 appears in the FY 2024 column of the income statement, which represents the full fiscal year 2024."
+ETEL_2024_net_profit,failed_autocheck,quote not verbatim,not_run,,
+ETEL_2024_revenue,failed_autocheck,quote not verbatim,not_run,,
+ETEL_2024_roe,not_found,not_found,not_run,,
+ETEL_2024_total_assets,not_found,not_found,not_run,,
+ETEL_2024_total_equity,not_found,not_found,not_run,,
+ETEL_2025_ebitda,auto_verified,ok,agree,"47,495","The EBITDA value 47,495 appears in the FY 2025 column of the income statement, which represents the full fiscal year 2025."
+ETEL_2025_net_profit,auto_verified,ok,agree,"22,555","The claimed value 22,555 appears in the FY 2025 column of the Income Statement table, which represents the full fiscal year 2025 net profit."
+ETEL_2025_revenue,failed_autocheck,quote not verbatim,not_run,,
+ETEL_2025_roe,not_found,not_found,not_run,,
+ETEL_2025_total_assets,not_found,not_found,not_run,,
+ETEL_2025_total_equity,not_found,not_found,not_run,,
+FAIT_2023_car,not_found,not_found,not_run,,
+FAIT_2023_net_profit,not_found,not_found,not_run,,
+FAIT_2023_npl_ratio,not_found,not_found,not_run,,
+FAIT_2023_revenue,not_found,not_found,not_run,,
+FAIT_2023_roe,not_found,not_found,not_run,,
+FAIT_2023_total_assets,not_found,not_found,not_run,,
+FAIT_2023_total_equity,not_found,not_found,not_run,,
+FAIT_2024_car,auto_verified,ok,agree,22.6%,"The text states the Risk-based Capital Adequacy Ratio (CAR) amounted to 22.6% in the context of FY 2024 business results and regulatory compliance, indicating it is the full-year 2024 figure."
+FAIT_2024_net_profit,auto_verified,ok,agree,EGP 11.739 billion,"The Chairman's Statement explicitly states the Bank achieved a net profit of EGP 11.739 billion during 2024, confirming the figure is for fiscal year 2024 and the full year."
+FAIT_2024_npl_ratio,auto_verified,ok,agree,1.3%,"The table shows non-performing loans at 1.3% under the 31 December 2024 column, which represents the fiscal year-end 2024 full-year figure."
+FAIT_2024_revenue,auto_verified,ok,agree,EGP 30.8 billion,"The text states total revenues reached EGP 30.8 billion for FY 2024 and total revenues during 2024 amounted to EGP 30.8 billion, indicating full fiscal year 2024."
+FAIT_2024_roe,random_sample,ok,agree,36.7%,"The Chairman's statement explicitly states that for fiscal year 2024, the return on average equity reached 36.7% during 2024, confirming it is the full-year FY2024 figure."
+FAIT_2024_total_assets,failed_autocheck,number not on page; quote not verbatim,not_run,,
+FAIT_2024_total_equity,auto_verified,ok,agree,EGP 38.8 billion,"The text states shareholders' equity reached EGP 38.8 billion at the end of December 2024, which is the fiscal year-end for FY2024."
+FAIT_2025_car,auto_verified,ok,agree,26.8%,"The text states the Risk-based Capital Adequacy Ratio (CAR) amounted to 26.8% at the end of 2025, confirming it is the FY2025 year-end (full-year) figure."
+FAIT_2025_net_profit,auto_verified,ok,agree,4329.5 EGP millions,The text explicitly states 'the residual amount of EGP 4329.5 million representing the net distributable profit for FY 2025' in the context of full-year results.
+FAIT_2025_npl_ratio,auto_verified,ok,agree,2.2%,"The table shows non-performing loans at 2.2% under the 31 December 2025 column for Finance and Facilities %, which represents the fiscal year-end 2025 full-year figure."
+FAIT_2025_revenue,auto_verified,ok,agree,27144 EGP millions,"The Chairman's statement explicitly states total revenues amounted to EGP 27144 million during FY 2025, confirming the figure is for the full fiscal year 2025."
+FAIT_2025_roe,not_found,not_found,not_run,,
+FAIT_2025_total_assets,failed_autocheck,number not on page; quote not verbatim,not_run,,
+FAIT_2025_total_equity,not_found,not_found,not_run,,
+GBCO_2023_ebitda,failed_autocheck,number not on page,not_run,,
+GBCO_2023_net_profit,auto_verified,ok,agree,"1,890,727","The value 1,890,727 appears in the 'Attributable to: Shareholder's of the parent company' line for the column '31 December 2023' in the Consolidated Statement of Profit or Loss for the financial year ended 31 December 2024, which represents the full fiscal year 2023 net profit attributable to shareholders."
+GBCO_2023_revenue,auto_verified,ok,agree,28 317 230,"The value 28 317 230 appears as Operating Revenue for December 31, 2023 in the income statement, which represents the full fiscal year 2023."
+GBCO_2023_roe,failed_autocheck,number not on page,not_run,,
+GBCO_2023_total_assets,auto_verified,ok,agree,42 539 512,"The value 42 539 512 appears in the 'After the restatement' column for Total assets in the consolidated statement of financial position as at 31 December 2023, which is the year-end balance for fiscal year 2023."
+GBCO_2023_total_equity,auto_verified,ok,agree,19792950,"The value 19,792,950 appears in the 'After the restatement' column for 'Equity attributable to shareholders of the parent' in the consolidated statement of financial position as at 31 December 2023, which is the fiscal year 2023 year-end balance."
+GBCO_2024_ebitda,failed_autocheck,number not on page,not_run,,
+GBCO_2024_net_profit,random_sample,ok,agree,2 928 121,"The value 2,928,121 EGP thousands appears in the column for 31 December 2024 in both the Consolidated Statement of Profit or Loss (under 'Shareholder's of the parent company') and the Consolidated Statement of Financial Position (under 'Net Profit for the year'), which are for the full fiscal year ended 31 December 2024."
+GBCO_2024_revenue,auto_verified,ok,agree,53 969 539,"The operating revenue of 53,969,539 EGP thousands appears in the 31 December 2024 column of the Consolidated Statement of Profit or Loss for the financial year ended 31 December 2024, confirming it is the full-year FY2024 figure."
+GBCO_2024_roe,not_found,not_found,not_run,,
+GBCO_2024_total_assets,auto_verified,ok,agree,72 725 003,"The consolidated statement of financial position shows total assets of 72,725,003 thousand EGP in the 31 December 2024 column, which is the year-end balance for fiscal year 2024."
+GBCO_2024_total_equity,auto_verified,ok,agree,27 416 919,"The claimed value matches the 'Total equity' line in the consolidated statement of financial position as at 31 December 2024, which is the fiscal year-end balance for FY2024."
+GBCO_2025_ebitda,failed_autocheck,number not on page,not_run,,
+GBCO_2025_net_profit,auto_verified,ok,agree,2 780 455,"The claimed value 2,780,455 appears as 'Net profit for the year after income tax' in the 2025 column of the Consolidated Statement of Profit or Loss for the year ended 31 December 2025, representing the full fiscal year."
+GBCO_2025_revenue,random_sample,ok,agree,80 229 809,"The consolidated revenue of 80,229,809 EGP thousands appears in the December 31, 2025 column of the segment reconciliation table and the operating revenue table, both representing the full fiscal year ended December 31, 2025."
+GBCO_2025_roe,not_found,not_found,not_run,,
+GBCO_2025_total_assets,auto_verified,ok,agree,91 358 685,"The value 91,358,685 appears in the '31 December 2025' column of the Consolidated Statement of Financial Position, which is the year-end balance for fiscal year 2025."
+GBCO_2025_total_equity,random_sample,ok,agree,30 590 155,"The total equity of 30,590,155 thousand EGP appears in the 31 December 2025 column of the consolidated statement of financial position, which represents the full fiscal year-end balance."
+HRHO_2023_net_profit,auto_verified,ok,agree,EGP3.2 billion,"The text states 'EFG Holding net profit rose 47% Y-o-Y to EGP3.2 billion in FY23', confirming the figure is for fiscal year 2023 full year."
+HRHO_2023_revenue,auto_verified,ok,agree,EGP14.7 billion,The text explicitly states 'EGP14.7 billion in FY23' confirming the revenue figure is for the full fiscal year 2023.
+HRHO_2023_roe,not_found,not_found,not_run,,
+HRHO_2023_total_assets,auto_verified,ok,agree,"121,907,974","The table is explicitly for the year ended December 31, 2023, and the Total assets row shows 121,907,974 in the Total column, representing the year-end balance sheet figure for FY2023."
+HRHO_2023_total_equity,random_sample,ok,agree,"27,395,929","The value appears in the 31/12/2023 column of the consolidated statement of financial position, which represents the full fiscal year-end balance for 2023."
+HRHO_2024_net_profit,auto_verified,ok,agree,"5,331,086","The value 5,331,086 appears as 'Profit for the year' in the column for the year ended 31/12/2024 in the consolidated statement of comprehensive income, representing the full fiscal year 2024 consolidated net profit; no separate 'attributable to owners' line is shown in this statement, so this is the only net profit line."
+HRHO_2024_revenue,random_sample,ok,agree,"24,357,230","The value 24,357,230 appears in the 'Total revenues' row for December 31, 2024 in the geographical segments table, which represents the full fiscal year 2024 consolidated revenue."
+HRHO_2024_roe,not_found,not_found,not_run,,
+HRHO_2024_total_assets,auto_verified,ok,agree,"186,878,411","The consolidated statement of financial position shows total assets of 186,878,411 (in EGP thousands) for 31/12/2024, which is the fiscal year-end 2024 full-year balance."
+HRHO_2024_total_equity,auto_verified,ok,agree,"39,367,965","The Total equity line shows 39,367,965 in the 31/12/2024 column of the consolidated statement of financial position, which represents the year-end balance for fiscal year 2024."
+HRHO_2025_net_profit,flagged_second_check,ok,disagree,"4,058,309","The claimed value 6,254,632 appears in the 31/12/2025 column as 'Profit for the year' (total profit including non-controlling interests) for the full fiscal year 2025; however, the metric 'Net profit attributable to shareholders' corresponds to 'Owners of the company' which is 4,058,309 for FY2025."
+HRHO_2025_revenue,auto_verified,ok,agree,"25,669,795","The revenue line shows 25,669,795 in the 31/12/2025 column of a consolidated income statement labeled 'For the year ended', confirming it is the full-year FY2025 figure."
+HRHO_2025_roe,random_sample,ok,agree,approximately 31%,The page states that Bank NXT delivered a return on equity of approximately 31% for the full year 2025.
+HRHO_2025_total_assets,auto_verified,ok,agree,"230,647,054","The total assets of 230,647,054 appears in the 31/12/2025 column of the consolidated statement of financial position, which represents the year-end balance for fiscal year 2025."
+HRHO_2025_total_equity,random_sample,ok,agree,"44,957,981","The value 44,957,981 appears in the 31/12/2025 column of the consolidated statement of financial position, which is the year-end balance for fiscal year 2025."
+ISPH_2023_ebitda,failed_autocheck,number not on page; quote not verbatim,not_run,,
+ISPH_2023_net_profit,failed_autocheck,number not on page; quote not verbatim,not_run,,
+ISPH_2023_revenue,failed_autocheck,number not on page,not_run,,
+ISPH_2023_roe,not_found,not_found,not_run,,
+ISPH_2023_total_assets,not_found,not_found,not_run,,
+ISPH_2023_total_equity,not_found,not_found,not_run,,
+ISPH_2024_ebitda,auto_verified,ok,agree,"2,507,869,915","The EBITDA value 2,507,869,915 appears in the FY24 column of the full-year income statement."
+ISPH_2024_net_profit,auto_verified,ok,agree,"614,562,351","The Summary Income Statement table shows Net Profit for FY24 as 614,562,351 EGP, which matches the claimed value and is for the full fiscal year 2024."
+ISPH_2024_revenue,random_sample,ok,agree,"55,842,453,860","The claimed value matches the Net Revenue figure in the FY24 column of the Summary Income Statement table, which represents the full fiscal year 2024."
+ISPH_2024_roe,failed_autocheck,number not on page,not_run,,
+ISPH_2024_total_assets,auto_verified,ok,agree,"28,641,557,747","The claimed value appears in the FY24 column of the consolidated balance sheet, which represents the full fiscal year-end position."
+ISPH_2024_total_equity,auto_verified,ok,agree,"2,031,218,546","The claimed value matches the FY24 column for Total Shareholders' Equity in the balance sheet, which represents the full fiscal year-end balance."
+ISPH_2025_ebitda,random_sample,ok,agree,"3,879,779,470","The EBITDA value 3,879,779,470 appears in the FY25 column of the summary income statement, which represents the full fiscal year 2025."
+ISPH_2025_net_profit,auto_verified,ok,agree,"951,983,350","The value 951,983,350 appears in the FY25 column for Parent Company Net income, which is the net profit attributable to shareholders for the full fiscal year 2025."
+ISPH_2025_revenue,random_sample,ok,agree,"76,597,057,544","The claimed value appears in the FY25 column of the Summary Income Statement table, which represents the full fiscal year 2025 net revenue."
+ISPH_2025_roe,not_found,not_found,not_run,,
+ISPH_2025_total_assets,auto_verified,ok,agree,"36,213,703,819","The claimed value appears in the FY25 column of the consolidated balance sheet, which represents the full fiscal year-end position for 2025."
+ISPH_2025_total_equity,auto_verified,ok,agree,"2,784,020,299","The balance sheet shows Total Equity of 2,784,020,299 EGP in the FY25 column, which represents the full fiscal year 2025 year-end balance."
+MASR_2023_contracted_sales,failed_autocheck,number not on page,not_run,,
+MASR_2023_ebitda,failed_autocheck,number not on page; unknown scale,not_run,,
+MASR_2023_net_profit,failed_autocheck,unknown scale,not_run,,
+MASR_2023_revenue,failed_autocheck,unknown scale,not_run,,
+MASR_2023_roe,not_found,not_found,not_run,,
+MASR_2023_total_assets,failed_autocheck,number not on page; unknown scale,not_run,,
+MASR_2023_total_equity,failed_autocheck,number not on page; unknown scale,not_run,,
+MASR_2024_contracted_sales,random_sample,ok,agree,41.0 billion EGP,"The earnings release states contracted sales of EGP 41.0 billion for the full-year ended 31 December 2024 (FY 2024) in both the narrative and the Key Operational Indicators table (40,995.9 million EGP)."
+MASR_2024_ebitda,auto_verified,ok,agree,"3,807.8","The EBITDA value 3,807.8 EGP millions appears in the FY 2024 column of the Summary Income Statement table and is explicitly referenced as full-year EBITDA in the key highlights."
+MASR_2024_net_profit,auto_verified,ok,agree,"2,828,241.7","The claimed value matches the FY 2024 column for Net Profit for the Period, which is the full-year consolidated net profit for fiscal year 2024."
+MASR_2024_revenue,auto_verified,ok,agree,"8,186,335.7","The claimed value matches the Net Operating Revenues line under the FY 2024 column in the income statement, which represents the full fiscal year 2024."
+MASR_2024_roe,failed_autocheck,number not on page,not_run,,
+MASR_2024_total_assets,auto_verified,ok,agree,"24,992,718.2","The balance sheet shows Total Assets of 24,992,718.2 EGP thousands in the 31-Dec-24 column, which represents the fiscal year-end 2024 full-year position."
+MASR_2024_total_equity,auto_verified,ok,agree,"9,809,103.0","The value 9,809,103.0 appears in the 31-Dec-24 column for Total Shareholders' Equity, which represents the year-end balance for fiscal year 2024."
+MASR_2025_contracted_sales,not_found,not_found,not_run,,
+MASR_2025_ebitda,failed_autocheck,number not on page,not_run,,
+MASR_2025_net_profit,failed_autocheck,unknown scale,not_run,,
+MASR_2025_revenue,failed_autocheck,quote not verbatim; unknown scale,not_run,,
+MASR_2025_roe,not_found,not_found,not_run,,
+MASR_2025_total_assets,failed_autocheck,unknown scale,not_run,,
+MASR_2025_total_equity,failed_autocheck,unknown scale,not_run,,
+ORAS_2023_backlog,auto_verified,ok,agree,"8,061.9","The table shows backlog under equity consolidation for FY 2023 as 8,061.9 USD million, and the text confirms it is the consolidated backlog as of 31 December 2023 (year-end)."
+ORAS_2023_ebitda,auto_verified,ok,agree,USD 232.6 million,"The text states 'Consolidated EBITDA and net income stood at USD 232.6 million' in the Financials section immediately after reporting FY 2023 revenue and before mentioning FY 2023 cash flow, confirming it is for full fiscal year 2023."
+ORAS_2023_net_profit,auto_verified,ok,agree,158.6 USD millions,"The text states 'Consolidated EBITDA and net income stood at USD 232.6 million and USD 158.6 million' in the Financials section immediately after citing FY 2023 revenue figures, and the following sentence references FY 2023 cash flow, confirming the net income figure is for the full fiscal year 2023."
+ORAS_2023_revenue,auto_verified,ok,agree,"USD 3,367.5 million","The text explicitly states 'Consolidated revenue decreased ... 19.4% yo-y to USD 3,367.5 million in FY 2023', confirming the value is for fiscal year 2023 and the full year."
+ORAS_2023_roe,not_found,not_found,not_run,,
+ORAS_2023_total_assets,auto_verified,ok,agree,"3,666.0","The segment reporting table for 31 December 2023 shows Total assets of 3,666.0 USD millions, matching the claimed value for fiscal year 2023 year-end."
+ORAS_2023_total_equity,failed_autocheck,number not on page,not_run,,
+ORAS_2024_backlog,random_sample,ok,agree,"7,590.9","The value 7,590.9 appears in the FY 2024 column for consolidated backlog (equity consolidation) and represents the year-end balance as of 31 December 2024."
+ORAS_2024_ebitda,auto_verified,ok,agree,151.5,"The Financial Highlights table shows EBITDA of 151.5 in the 2024 column, which represents the full fiscal year 2024."
+ORAS_2024_net_profit,auto_verified,ok,agree,118.0,"The Financial Highlights table shows Net income attributable to shareholders of 118.0 USD millions in the 2024 column, and the context (FY24 revenues) confirms it is for the full fiscal year 2024."
+ORAS_2024_revenue,auto_verified,ok,agree,"3,254.9","The Financial Highlights table lists Revenue of 3,254.9 in the 2024 column, and the accompanying text explicitly states 'FY24 revenues', confirming it is the full-year fiscal 2024 figure."
+ORAS_2024_roe,not_found,not_found,not_run,,
+ORAS_2024_total_assets,random_sample,ok,agree,"3,971.3","The Financial Highlights table lists Total assets of 3,971.3 in the 2024 column, representing the full fiscal year 2024 year-end balance."
+ORAS_2024_total_equity,random_sample,ok,agree,647.5,"The Financial Highlights table shows Total equity of 647.5 in the 2024 column, which represents the fiscal year 2024 year-end balance."
+ORAS_2025_backlog,auto_verified,ok,agree,9.0 billion USD,"The earnings release states consolidated backlog of USD 9.0 billion as of 31 December 2025, which is the fiscal year-end balance for FY2025."
+ORAS_2025_ebitda,auto_verified,ok,agree,305.0 USD millions,The Financial Highlights table and accompanying text confirm EBITDA of USD 305.0 million for FY 2025 full year.
+ORAS_2025_net_profit,auto_verified,ok,agree,194.8,"The value 194.8 appears in the 2025 column of the Financial Highlights table under 'Net income attributable to shareholders', which represents full-year FY2025 consolidated results."
+ORAS_2025_revenue,random_sample,ok,agree,"5,049.8 USD millions","The Financial Highlights table shows Revenue of 5,049.8 in the 2025 column, and the accompanying text explicitly refers to 'FY 2025 revenue' confirming it is the full-year figure."
+ORAS_2025_roe,not_found,not_found,not_run,,
+ORAS_2025_total_assets,auto_verified,ok,agree,"5,215.8","The Financial Highlights table shows Total assets of 5,215.8 USD millions in the 2025 column, which represents the fiscal year-end balance for FY2025."
+ORAS_2025_total_equity,auto_verified,ok,agree,900.7,"The Financial Highlights table shows Total equity of 900.7 for 2025, which is the year-end balance for fiscal year 2025 as confirmed by the cash flow statement dated 31 December."
+TMGH_2023_contracted_sales,failed_autocheck,number not on page; quote not verbatim,not_run,,
+TMGH_2023_ebitda,failed_autocheck,number not on page; unknown scale,not_run,,
+TMGH_2023_net_profit,failed_autocheck,quote not verbatim; unknown scale,not_run,,
+TMGH_2023_revenue,failed_autocheck,unknown scale,not_run,,
+TMGH_2023_roe,not_found,not_found,not_run,,
+TMGH_2023_total_assets,failed_autocheck,quote not verbatim; unknown scale,not_run,,
+TMGH_2023_total_equity,failed_autocheck,quote not verbatim; unknown scale,not_run,,
+TMGH_2024_contracted_sales,failed_autocheck,quote not verbatim,not_run,,
+TMGH_2024_ebitda,auto_verified,ok,agree,"19,448.3 EGP millions","The value 19,448.3 appears in the FY 2024 column for 'Income before depreciation and financing expense' (EBITDA) in the consolidated income statement for the full fiscal year 2024."
+TMGH_2024_net_profit,auto_verified,ok,agree,"10,723.1","The consolidated income statement shows 'Attributable net income' of 10,723.1 in the FY 2024 column, which represents the full fiscal year 2024 net profit attributable to shareholders."
+TMGH_2024_revenue,random_sample,ok,agree,"42,670.3","The table shows a consolidated income statement with columns labeled FY 2023 and FY 2024, and the Total revenue row lists 42,670.3 under the FY 2024 column, confirming it is the full-year 2024 figure."
+TMGH_2024_roe,random_sample,ok,agree,17.0%,The text states 'The Return-on-Average-Equity (RoAE) ratio in 2024 stood at 17.0%' within the FY 2024 full-year results section.
+TMGH_2024_total_assets,auto_verified,ok,agree,"356,781.3","The value 356,781.3 appears in the FY 2024 column for Total assets on the consolidated balance sheet, which represents the full fiscal year-end balance."
+TMGH_2024_total_equity,auto_verified,ok,agree,"131,482.2","The value 131,482.2 appears in the FY 2024 column of the consolidated balance sheet, which represents the year-end balance for the full fiscal year 2024."
+TMGH_2025_contracted_sales,not_found,not_found,not_run,,
+TMGH_2025_ebitda,not_found,not_found,not_run,,
+TMGH_2025_net_profit,failed_autocheck,unknown scale,not_run,,
+TMGH_2025_revenue,failed_autocheck,unknown scale,not_run,,
+TMGH_2025_roe,not_found,not_found,not_run,,
+TMGH_2025_total_assets,failed_autocheck,unknown scale,not_run,,
+TMGH_2025_total_equity,failed_autocheck,unknown scale,not_run,,

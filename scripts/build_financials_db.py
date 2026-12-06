@@ -2,7 +2,8 @@
 
     python scripts/build_financials_db.py
 
-Only human-reviewed rows with a value go in. Every final number is checked once more against the
+Human-reviewed rows with a value + auto-verified rows go in (labelled in the "verification" column).
+Every final number is checked once more against the
 PDF page it cites (this also catches typos in manual corrections).
 """
 from __future__ import annotations
@@ -22,7 +23,7 @@ from src.financials.db import DB_PATH  # noqa: E402
 from src.financials.extract import auto_check, load_metrics, parse_number, value_in_millions  # noqa: E402
 
 sys.path.insert(0, str(ROOT / "scripts"))
-from review_financials import DRAFT, load_reviews, print_stats, stats  # noqa: E402
+from review_financials import DRAFT, PLAN, load_reviews, print_stats, stats  # noqa: E402
 
 FINAL = ROOT / "data" / "financials.csv"
 ACCURACY = ROOT / "data" / "extraction_accuracy.json"
@@ -49,10 +50,31 @@ def main() -> None:
             "value_mn": value_in_millions(value, r["scale"]),
             "source_file": r["source_file"], "page": page, "source_note": d["source_note"],
             "llm_quote": d["llm_quote"] if r["verdict"] == "correct" else "",
-            "review_verdict": r["verdict"], "verified_by": "human",
+            "review_verdict": r["verdict"], "verification": "human",
             "final_check": "; ".join(problems) or "ok",
         })
+
+    # Auto-verified rows: passed the auto-check AND the Ultra second check, not in the random sample.
+    # They enter with the LLM's values and are labelled so nobody mistakes them for human-checked rows.
+    plan = pd.read_csv(PLAN)
+    reviewed = set(reviews["row_id"])
+    for rid in plan.loc[plan["review_group"] == "auto_verified", "row_id"]:
+        if rid in reviewed:          # a human looked at it anyway -> the human verdict above wins
+            continue
+        d = draft.loc[rid]
+        page = int(d["llm_page"])
+        out.append({
+            "ticker": d["ticker"], "company": d["company"], "sector": d["sector"],
+            "fiscal_year": int(d["fiscal_year"]), "metric": d["metric"],
+            "value": d["llm_value"], "value_raw": d["llm_value_raw"], "currency": d["llm_currency"],
+            "scale": d["llm_scale"], "value_mn": value_in_millions(d["llm_value"], d["llm_scale"]),
+            "source_file": d["llm_source_file"], "page": page, "source_note": d["source_note"],
+            "llm_quote": d["llm_quote"], "review_verdict": "auto_verified",
+            "verification": "auto (number on page + Ultra second check)",
+            "final_check": "; ".join(auto_check(d["llm_value_raw"], "", d["llm_source_file"], page)) or "ok",
+        })
     df = pd.DataFrame(out).sort_values(["ticker", "fiscal_year", "metric"])
+    print("Final rows by verification:", df["verification"].value_counts().to_dict())
 
     bad = df[df["final_check"] != "ok"]
     if len(bad):

@@ -7,6 +7,7 @@ Why not the langchain wrapper? We need control over two things it hides:
 """
 from __future__ import annotations
 
+import threading
 import time
 from collections import deque
 
@@ -21,19 +22,25 @@ MAX_RETRIES = 6
 
 
 class RateLimiter:
-    """Sliding window: never more than `per_minute` calls in any 60-second window."""
+    """Sliding window: never more than `per_minute` calls in any 60-second window.
+
+    Thread-safe: the lock makes "count recent calls, then claim a slot" one atomic step, so two
+    threads can't both grab the last free slot (a race condition).
+    """
 
     def __init__(self, per_minute: int = MAX_PER_MINUTE):
         self.per_minute = per_minute
         self.calls: deque[float] = deque()
+        self._lock = threading.Lock()
 
     def wait(self) -> None:
-        now = time.monotonic()
-        while self.calls and now - self.calls[0] > 60:
-            self.calls.popleft()
-        if len(self.calls) >= self.per_minute:
-            time.sleep(60 - (now - self.calls[0]) + 0.1)
-        self.calls.append(time.monotonic())
+        with self._lock:
+            now = time.monotonic()
+            while self.calls and now - self.calls[0] > 60:
+                self.calls.popleft()
+            if len(self.calls) >= self.per_minute:
+                time.sleep(60 - (now - self.calls[0]) + 0.1)
+            self.calls.append(time.monotonic())
 
 
 _limiter = RateLimiter()

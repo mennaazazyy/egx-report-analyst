@@ -18,8 +18,12 @@ Repo: https://github.com/mennaazazyy/egx-report-analyst
   Rebuild: scripts/embed_chunks.py (resumable, ~30 min, shards in data/processed/emb/) -> scripts/index_qdrant.py.
   Sanity check (scripts/try_search.py): gold page in top 5 for 5/5 questions on A and B (smoke test, not a metric).
 - Phase 4 — key-numbers table: IN PROGRESS. LLM drafts done (data/financials_draft.csv: 213 targets,
-  178 drafted, 126 pass auto-checks). NEXT: Menna reviews (scripts/review_financials.py), then
-  scripts/build_financials_db.py -> data/financials.csv + data/financials.db + data/extraction_accuracy.json.
+  178 drafted, 126 pass auto-checks). Risk-based review (scripts/plan_review.py -> data/review_plan.csv):
+  Ultra 550B second-checks passed rows (FY column, full year, + its value must match the claim).
+  Groups: failed_autocheck 52, flagged_second_check 3, random_sample 30 (seed 42), auto_verified 93, not_found 35.
+  NEXT: Menna reviews the 85 rows (scripts/review_financials.py: blinded, shuffled), then
+  scripts/build_financials_db.py -> data/financials.csv (verification = human | auto) + .db + extraction_accuracy.json
+  (accuracy per group; Wilson 95% CI from the sample for auto_verified; stratified estimate overall).
 
 ## Phase 2 notes (done)
 - src/ingest/parse.py -> pages of heading/text/table elements; src/ingest/chunk.py -> chunk_fixed / chunk_structure.
@@ -60,6 +64,8 @@ Vector DB: Qdrant (docker compose up -d, port 6333). Settings: src/config.py rea
 - Embeddings API sends no rate-limit headers; we self-pace at 35 req/min. 100 chunks/call works.
 - Nemotron's tokenizer counts ~1.4x more tokens than tiktoken cl100k (our n_tokens is an estimate).
 - qdrant-client 1.20 removed .search() -> use .query_points().
+- ChatNVIDIA default HTTP timeout is 60s; Ultra (reasoning) needs more on dense pages -> pass timeout=300.
+- The rate limiter in src/retrieval/embed.py is shared by embed/rerank/LLM calls and is thread-safe (lock).
 - The LLM (nemotron-3.5-lightning) is a reasoning model: with a small max_completion_tokens it spends everything
   on reasoning and returns ''. Disable with model_kwargs={"chat_template_kwargs": {"enable_thinking": False}}
   (a "/no_think" system prompt does NOT work).

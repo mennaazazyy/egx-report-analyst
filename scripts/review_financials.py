@@ -28,11 +28,14 @@ from src.config import DATA_PROCESSED, ROOT  # noqa: E402
 from src.financials.extract import load_metrics, normalize_currency, normalize_scale, value_in_millions  # noqa: E402
 
 DRAFT = ROOT / "data" / "financials_draft.csv"
+PLAN = ROOT / "data" / "review_plan.csv"
 REVIEW = ROOT / "data" / "financials_review.csv"
 IMG_DIR = DATA_PROCESSED / "review_pages"
 FIELDS = ["row_id", "verdict", "value_raw", "currency", "scale", "source_file", "page", "note",
-          "llm_value_raw", "llm_currency", "llm_scale", "llm_source_file", "llm_page", "auto_check", "reviewed_at"]
-FIELD_ERRORS = ("wrong_value", "wrong_unit", "wrong_page")
+          "llm_value_raw", "llm_currency", "llm_scale", "llm_source_file", "llm_page", "auto_check",
+          "review_group", "reviewed_at"]
+HUMAN_GROUPS = ("failed_autocheck", "flagged_second_check", "random_sample")
+SHUFFLE_SEED = 7
 
 
 # ----------------------------------------------------------------- helpers
@@ -113,24 +116,40 @@ def card(i: int, n: int, r: pd.Series, label: str) -> None:
           + ("" if r["source_note"] == "own report" else f"   ⚠ {r['source_note']}"))
 
 
+def load_plan_into(df: pd.DataFrame) -> pd.DataFrame:
+    if not PLAN.exists():
+        sys.exit("No review plan yet -> run scripts/plan_review.py first")
+    return df.merge(pd.read_csv(PLAN).drop(columns=["auto_check"]), on="row_id", how="left")
+
+
 def review_drafts(df: pd.DataFrame, labels: dict, open_it: bool) -> None:
+    df = load_plan_into(df)
     done = load_reviews()
-    rows = df[(df["auto_check"] != "not_found") & (~df["row_id"].isin(done))]
-    total = (df["auto_check"] != "not_found").sum()
-    print(f"{total - len(rows)}/{total} drafted rows already reviewed, {len(rows)} to go. "
-          f"Answers save instantly; [q] to stop any time.")
+    todo_all = df[df["review_group"].isin(HUMAN_GROUPS)]
+    # Shuffle the groups together (fixed seed) so a row's group can't be guessed from its position.
+    todo_all = todo_all.sample(frac=1, random_state=SHUFFLE_SEED)
+    rows = todo_all[~todo_all["row_id"].isin(done)]
+    total = len(todo_all)
+    print(f"Risk-based review: {total} rows ({', '.join(f'{g}: {(todo_all.review_group == g).sum()}' for g in HUMAN_GROUPS)}).")
+    print(f"{total - len(rows)} already reviewed, {len(rows)} to go. Answers save instantly; [q] to stop any time.")
     for i, (_, r) in enumerate(rows.iterrows(), total - len(rows) + 1):
         llm = {"llm_value_raw": r["llm_value_raw"], "llm_currency": nz(r["llm_currency"]),
                "llm_scale": nz(r["llm_scale"]), "llm_source_file": r["llm_source_file"],
-               "llm_page": int(r["llm_page"]), "auto_check": r["auto_check"]}
+               "llm_page": int(r["llm_page"]), "auto_check": r["auto_check"], "review_group": r["review_group"]}
         show_file, show_pg = r["llm_source_file"], int(r["llm_page"])
         card(i, total, r, labels[r["metric"]])
         print(f"  Number to check:  {r['llm_value_raw']}   {nz(r['llm_currency'])} {nz(r['llm_scale'])}")
         print(f"  Which means:      {meaning(r['llm_value'], nz(r['llm_currency']), nz(r['llm_scale']))}")
         print(f"  Quote:            \"{nz(r['llm_quote'])[:150]}\"")
         print(f"  Page:             {r['llm_doc_type'].replace('_', ' ')} p.{show_pg}   {page_url(show_file, show_pg)}")
-        if r["auto_check"] == "ok":
-            print("  Auto-check:       ✓ number is printed on this page")
+        # Blinding: no "passed" verdicts are shown (avoids rubber-stamping = automation bias).
+        # Only information that helps fix a suspected problem is shown.
+        if r["review_group"] == "flagged_second_check":
+            print(f"  Second opinion:   ⚠ Ultra model doubts the period/column: {nz(r['second_check_reason'])[:160]}")
+            if nz(r["second_check_value"]):
+                print(f"                    it sees {r['second_check_value']} as the FY{r['fiscal_year']} full-year value")
+        elif r["auto_check"] == "ok":
+            pass
         else:
             print(f"  Auto-check:       ✗ {r['auto_check']}")
             if nz(r.get("hint_page")):
@@ -178,7 +197,7 @@ def review_drafts(df: pd.DataFrame, labels: dict, open_it: bool) -> None:
                          "reviewed_at": dt.datetime.now().isoformat(timespec="seconds")})
             print(f"    saved: {verdict}")
             break
-    print("\nAll drafted rows reviewed. Optional next: --missing (rows the LLM didn't find), then --stats.")
+    print("\nReview list done. Optional next: --missing (rows the LLM didn't find), then --stats.")
 
 
 def review_missing(df: pd.DataFrame, labels: dict) -> None:
@@ -192,14 +211,14 @@ def review_missing(df: pd.DataFrame, labels: dict) -> None:
             return
         if k == "x":
             save_review({"row_id": r["row_id"], "verdict": "left_empty", "auto_check": "not_found",
-                         "reviewed_at": dt.datetime.now().isoformat(timespec="seconds")})
+                         "review_group": "not_found", "reviewed_at": dt.datetime.now().isoformat(timespec="seconds")})
         elif k == "v":
             cur = normalize_currency(ask("currency (EGP/USD/%)")) or ""
             save_review({"row_id": r["row_id"], "verdict": "found_by_human", "value_raw": ask("value exactly as printed"),
                          "currency": cur, "scale": normalize_scale(ask("scale (thousands/millions/billions/percent)"), cur) or "",
                          "source_file": ask("source file (e.g. data/raw/COMI/2024_annual_report.pdf)"),
                          "page": int(ask("page")), "note": ask("note (optional)"), "auto_check": "not_found",
-                         "reviewed_at": dt.datetime.now().isoformat(timespec="seconds")})
+                         "review_group": "not_found", "reviewed_at": dt.datetime.now().isoformat(timespec="seconds")})
 
 
 # ----------------------------------------------------------------- accuracy
@@ -207,44 +226,110 @@ def stats(df: pd.DataFrame) -> dict:
     rev = pd.DataFrame(load_reviews().values())
     drafted = int((df["auto_check"] != "not_found").sum())
     out = {"targets": len(df), "drafted_by_llm": drafted, "coverage": round(drafted / len(df), 3)}
+    plan = pd.read_csv(PLAN) if PLAN.exists() else None
+    if plan is None:
+        return out
+    group_of = dict(zip(plan["row_id"], plan["review_group"]))
+    sizes = plan["review_group"].value_counts().to_dict()
+    out["group_sizes"] = sizes
     if rev.empty:
         return out
-    d = rev[rev["auto_check"] != "not_found"]          # reviewed LLM drafts
-    n = len(d)
-    vc = d["verdict"].value_counts().to_dict()
-    value_ok = vc.get("correct", 0) + vc.get("wrong_page", 0)
-    out.update({
-        "reviewed_drafts": n,
-        "verdicts": vc,
-        "fully_correct": vc.get("correct", 0),
-        "accuracy_fully_correct": round(vc.get("correct", 0) / n, 3) if n else None,   # value + unit + page
-        "accuracy_value_and_unit": round(value_ok / n, 3) if n else None,               # page may be off
-    })
-    if n:   # was the automatic checker a good alarm?
-        ok = d[d["auto_check"] == "ok"]
-        flagged = d[d["auto_check"] != "ok"]
-        out["auto_check"] = {
-            "passed": len(ok), "passed_and_correct": int((ok["verdict"] == "correct").sum()),
-            "flagged": len(flagged), "flagged_and_wrong": int((flagged["verdict"] != "correct").sum()),
-        }
-    m = rev[rev["auto_check"] == "not_found"]["verdict"].value_counts().to_dict()
+    rev["group"] = rev["row_id"].map(group_of)
+
+    per_group = {}
+    for g in HUMAN_GROUPS:
+        d = rev[rev["group"] == g]
+        n = len(d)
+        vc = d["verdict"].value_counts().to_dict()
+        full = vc.get("correct", 0)
+        value_unit = full + vc.get("wrong_page", 0)            # number and unit right, page may be off
+        per_group[g] = {"size": sizes.get(g, 0), "reviewed": n, "verdicts": vc,
+                        "fully_correct": full, "accuracy_fully_correct": round(full / n, 3) if n else None,
+                        "accuracy_value_and_unit": round(value_unit / n, 3) if n else None}
+        if g == "random_sample" and n:
+            lo, hi = wilson(full, n)
+            per_group[g]["ci95_fully_correct"] = [round(lo, 3), round(hi, 3)]
+    out["per_group"] = per_group
+
+    # auto-verified group: accuracy ESTIMATED from the random sample (same population, picked at random)
+    rs, n_auto = per_group["random_sample"], sizes.get("auto_verified", 0)
+    if rs["reviewed"]:
+        p = rs["fully_correct"] / rs["reviewed"]
+        lo, hi = rs["ci95_fully_correct"]
+        out["auto_verified_estimate"] = {
+            "size": n_auto, "estimated_accuracy": round(p, 3), "ci95": [lo, hi],
+            "expected_errors": round((1 - p) * n_auto, 1),
+            "expected_errors_ci95": [round((1 - hi) * n_auto, 1), round((1 - lo) * n_auto, 1)]}
+
+    # second check (Ultra): when it raised a flag, was there really an error? (its precision)
+    fl = per_group["flagged_second_check"]
+    if fl["reviewed"]:
+        out["second_check"] = {"flagged": fl["size"], "reviewed": fl["reviewed"],
+                               "flag_was_right": fl["reviewed"] - fl["fully_correct"],
+                               "precision": round(1 - fl["fully_correct"] / fl["reviewed"], 3),
+                               "errors_missed_in_sample": rs["reviewed"] - rs["fully_correct"]}
+
+    # LLM accuracy over ALL drafts, estimated by strata: two groups fully reviewed (exact),
+    # passed+agreed (sample + auto) estimated from the sample. Only valid once every group is complete.
+    complete = all(per_group[g]["reviewed"] == per_group[g]["size"] for g in HUMAN_GROUPS)
+    if complete and rs["reviewed"]:
+        n_pa = rs["size"] + n_auto
+        exact = per_group["failed_autocheck"]["fully_correct"] + fl["fully_correct"]
+        lo, hi = rs["ci95_fully_correct"]
+        out["llm_accuracy_all_drafts_estimate"] = {
+            "estimate": round((exact + p * n_pa) / drafted, 3),
+            "ci95": [round((exact + lo * n_pa) / drafted, 3), round((exact + hi * n_pa) / drafted, 3)],
+            "method": "stratified: failed + flagged groups exact (fully reviewed); passed+agreed group "
+                      "estimated from its random sample"}
+
+    m = rev[rev["group"] == "not_found"]["verdict"].value_counts().to_dict()
     if m:
         out["missing_pass"] = m
     return out
 
 
+def wilson(successes: int, n: int, z: float = 1.96) -> tuple[float, float]:
+    """95% Wilson score interval for a proportion. Unlike p ± 1.96·sqrt(p(1-p)/n), it stays sensible
+    for small n and for p near 0 or 1 (30/30 correct does NOT mean 'certainly 100%')."""
+    if n == 0:
+        return 0.0, 1.0
+    p = successes / n
+    denom = 1 + z * z / n
+    centre = (p + z * z / (2 * n)) / denom
+    half = z * ((p * (1 - p) / n + z * z / (4 * n * n)) ** 0.5) / denom
+    return max(0.0, centre - half), min(1.0, centre + half)
+
+
 def print_stats(s: dict) -> None:
     print(f"\nTargets: {s['targets']} | LLM drafted: {s['drafted_by_llm']} ({s['coverage']:.0%} coverage)")
-    if "reviewed_drafts" not in s:
+    if "group_sizes" in s:
+        print("Groups:", s["group_sizes"])
+    if "per_group" not in s:
         print("No reviews yet.")
         return
-    n = s["reviewed_drafts"]
-    print(f"Reviewed drafts: {n}   verdicts: {s['verdicts']}")
-    print(f"  fully correct (value + unit + page): {s['fully_correct']}/{n} = {s['accuracy_fully_correct']:.1%}")
-    print(f"  value + unit correct (page may differ): {s['accuracy_value_and_unit']:.1%}")
-    a = s["auto_check"]
-    print(f"  auto-check passed {a['passed']}: {a['passed_and_correct']} truly correct | "
-          f"flagged {a['flagged']}: {a['flagged_and_wrong']} truly had an error")
+    for g, d in s["per_group"].items():
+        if not d["reviewed"]:
+            print(f"  {g:<22} 0/{d['size']} reviewed")
+            continue
+        line = (f"  {g:<22} {d['reviewed']}/{d['size']} reviewed | fully correct {d['fully_correct']}/{d['reviewed']}"
+                f" = {d['accuracy_fully_correct']:.1%} | value+unit {d['accuracy_value_and_unit']:.1%}")
+        if "ci95_fully_correct" in d:
+            lo, hi = d["ci95_fully_correct"]
+            line += f" | 95% CI {lo:.1%}–{hi:.1%}"
+        print(line + f"   {d['verdicts']}")
+    if "auto_verified_estimate" in s:
+        a = s["auto_verified_estimate"]
+        print(f"  auto_verified          {a['size']} rows, not reviewed | estimated accuracy {a['estimated_accuracy']:.1%} "
+              f"(95% CI {a['ci95'][0]:.1%}–{a['ci95'][1]:.1%}) -> expected errors {a['expected_errors']} "
+              f"(range {a['expected_errors_ci95'][0]}–{a['expected_errors_ci95'][1]})")
+    if "second_check" in s:
+        c = s["second_check"]
+        print(f"  second check (Ultra): flags right {c['flag_was_right']}/{c['reviewed']} = {c['precision']:.1%} precision; "
+              f"errors it missed in the random sample: {c['errors_missed_in_sample']}")
+    if "llm_accuracy_all_drafts_estimate" in s:
+        e = s["llm_accuracy_all_drafts_estimate"]
+        print(f"  LLM accuracy, all {s['drafted_by_llm']} drafts (stratified estimate): {e['estimate']:.1%} "
+              f"(95% CI {e['ci95'][0]:.1%}–{e['ci95'][1]:.1%})")
     if "missing_pass" in s:
         print(f"  missing-values pass: {s['missing_pass']}")
 
