@@ -2,7 +2,9 @@
 
     python scripts/build_financials_db.py
 
-Human-reviewed rows with a value + auto-verified rows go in (labelled in the "verification" column).
+Reviewed rows with a value + auto-verified rows go in. The "verification" column says who checked each:
+human (Menna), claude (Claude checked the page image) or auto (number on page + Ultra second check).
+Rows Claude marked needs_human stay out until a human decides them.
 Every final number is checked once more against the
 PDF page it cites (this also catches typos in manual corrections).
 """
@@ -25,6 +27,8 @@ from src.financials.extract import auto_check, load_metrics, parse_number, value
 sys.path.insert(0, str(ROOT / "scripts"))
 from review_financials import DRAFT, PLAN, load_reviews, print_stats, stats  # noqa: E402
 
+VERIFICATION = {"human": "human", "claude": "claude (page image checked)"}
+
 FINAL = ROOT / "data" / "financials.csv"
 ACCURACY = ROOT / "data" / "extraction_accuracy.json"
 HAS_VALUE = {"correct", "wrong_value", "wrong_unit", "wrong_page", "found_by_human"}
@@ -36,6 +40,10 @@ def main() -> None:
     if reviews.empty:
         sys.exit("No reviews yet -> run scripts/review_financials.py first")
     rows = reviews[reviews["verdict"].isin(HAS_VALUE)].copy()
+    pending = reviews.loc[reviews["verdict"] == "needs_human", "row_id"].tolist()
+    if pending:
+        print(f"⚠ {len(pending)} rows still need a human decision and are left out: {', '.join(pending)}")
+        print("  -> python scripts/review_financials.py --claude-flags")
 
     out = []
     for _, r in rows.iterrows():
@@ -50,7 +58,7 @@ def main() -> None:
             "value_mn": value_in_millions(value, r["scale"]),
             "source_file": r["source_file"], "page": page, "source_note": d["source_note"],
             "llm_quote": d["llm_quote"] if r["verdict"] == "correct" else "",
-            "review_verdict": r["verdict"], "verification": "human",
+            "review_verdict": r["verdict"], "verification": VERIFICATION[r["reviewer"]],
             "final_check": "; ".join(problems) or "ok",
         })
 

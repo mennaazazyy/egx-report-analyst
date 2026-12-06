@@ -21,7 +21,9 @@ Repo: https://github.com/mennaazazyy/egx-report-analyst
   178 drafted, 126 pass auto-checks). Risk-based review (scripts/plan_review.py -> data/review_plan.csv):
   Ultra 550B second-checks passed rows (FY column, full year, + its value must match the claim).
   Groups: failed_autocheck 52, flagged_second_check 3, random_sample 30 (seed 42), auto_verified 93, not_found 35.
-  NEXT: Menna reviews the 85 rows (scripts/review_financials.py: blinded, shuffled), then
+  Review done so far: Menna 7 rows; Claude the other 78 (data/claude_review.csv, reviewer=claude, page images
+  checked): 31 correct, 39 wrong, 8 needs_human. Human answers always override Claude's.
+  NEXT: Menna checks Claude's flags (scripts/review_financials.py --claude-flags: 8 needs_human + 39 wrong), then
   scripts/build_financials_db.py -> data/financials.csv (verification = human | auto) + .db + extraction_accuracy.json
   (accuracy per group; Wilson 95% CI from the sample for auto_verified; stratified estimate overall).
 
