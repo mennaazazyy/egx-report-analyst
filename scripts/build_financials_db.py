@@ -6,7 +6,9 @@ Reviewed rows with a value + auto-verified rows go in. The "verification" column
 human (Menna), claude (Claude checked the page image) or auto (number on page + Ultra second check).
 Rows Claude marked needs_human stay out until a human decides them.
 Every final number is checked once more against the
-PDF page it cites (this also catches typos in manual corrections).
+PDF page it cites (this also catches typos in manual corrections), and every series is checked for
+values that jump more than 10x between consecutive years for the same company and metric (a scale error
+signal: thousands stored as units, or the reverse). Hits go in the jump_flag column.
 """
 from __future__ import annotations
 
@@ -22,6 +24,7 @@ warnings.filterwarnings("ignore")
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from src.config import ROOT  # noqa: E402
 from src.financials.db import DB_PATH  # noqa: E402
+from src.financials.checks import JUMP_FACTOR, jump_labels, year_jumps  # noqa: E402
 from src.financials.extract import auto_check, load_metrics, parse_number, value_in_millions  # noqa: E402
 
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -88,6 +91,14 @@ def main() -> None:
     if len(bad):
         print(f"⚠ {len(bad)} final rows whose number is NOT on the cited page (typo in a correction?):")
         print(bad[["ticker", "fiscal_year", "metric", "value_raw", "source_file", "page"]].to_string(index=False))
+
+    df["jump_flag"] = jump_labels(df)
+    jumps = year_jumps(df)
+    if len(jumps):
+        print(f"⚠ {len(jumps)} year-over-year jumps > {JUMP_FACTOR:g}x (check the scale of both years):")
+        print(jumps.to_string(index=False))
+    else:
+        print(f"Jump check: no metric changes more than {JUMP_FACTOR:g}x between consecutive years.")
 
     df.to_csv(FINAL, index=False)
     DB_PATH.unlink(missing_ok=True)

@@ -1,0 +1,151 @@
+{
+  "targets": 213,
+  "drafted_by_llm": 178,
+  "coverage": 0.836,
+  "group_sizes": {
+    "auto_verified": 93,
+    "failed_autocheck": 52,
+    "not_found": 35,
+    "random_sample": 30,
+    "flagged_second_check": 3
+  },
+  "per_group": {
+    "failed_autocheck": {
+      "size": 52,
+      "reviewed": 52,
+      "verdicts": {
+        "wrong_value": 13,
+        "wrong_unit": 13,
+        "correct": 10,
+        "wrong_page": 8,
+        "not_reported": 8
+      },
+      "by_reviewer": {
+        "human": 42,
+        "claude": 10
+      },
+      "pending_needs_human": 0,
+      "fully_correct": 10,
+      "accuracy_fully_correct": 0.192,
+      "accuracy_value_and_unit": 0.346
+    },
+    "flagged_second_check": {
+      "size": 3,
+      "reviewed": 3,
+      "verdicts": {
+        "wrong_value": 2,
+        "not_reported": 1
+      },
+      "by_reviewer": {
+        "human": 3
+      },
+      "pending_needs_human": 0,
+      "fully_correct": 0,
+      "accuracy_fully_correct": 0.0,
+      "accuracy_value_and_unit": 0.0
+    },
+    "random_sample": {
+      "size": 30,
+      "reviewed": 30,
+      "verdicts": {
+        "correct": 26,
+        "wrong_unit": 3,
+        "wrong_value": 1
+      },
+      "by_reviewer": {
+        "claude": 21,
+        "human": 9
+      },
+      "pending_needs_human": 0,
+      "fully_correct": 26,
+      "accuracy_fully_correct": 0.867,
+      "accuracy_value_and_unit": 0.867,
+      "ci95_fully_correct": [
+        0.703,
+        0.947
+      ]
+    },
+    "auto_verified": {
+      "size": 93,
+      "reviewed": 90,
+      "verdicts": {
+        "correct": 69,
+        "wrong_value": 13,
+        "wrong_unit": 8
+      },
+      "by_reviewer": {
+        "claude": 90
+      },
+      "pending_needs_human": 3,
+      "fully_correct": 69,
+      "accuracy_fully_correct": 0.767,
+      "accuracy_value_and_unit": 0.767,
+      "ci95_fully_correct": [
+        0.669,
+        0.842
+      ]
+    }
+  },
+  "auto_verified_estimate": {
+    "size": 93,
+    "estimated_accuracy": 0.867,
+    "ci95": [
+      0.703,
+      0.947
+    ],
+    "expected_errors": 12.4,
+    "expected_errors_ci95": [
+      4.9,
+      27.6
+    ],
+    "measured_accuracy": 0.767,
+    "measured_on": 90,
+    "measured_inside_ci95": true
+  },
+  "second_check": {
+    "flagged": 3,
+    "reviewed": 3,
+    "flag_was_right": 3,
+    "precision": 1.0,
+    "errors_missed_in_sample": 4
+  },
+  "llm_accuracy_all_drafts_measured": {
+    "correct": 105,
+    "decided": 175,
+    "of_drafts": 178,
+    "accuracy": 0.6,
+    "ci95": [
+      0.526,
+      0.67
+    ],
+    "pending_needs_human": 3,
+    "note": "every drafted row checked against its page (human or Claude); needs_human rows excluded"
+  },
+  "llm_accuracy_all_drafts_estimate": {
+    "estimate": 0.655,
+    "ci95": [
+      0.542,
+      0.711
+    ],
+    "method": "stratified: failed + flagged groups exact (fully reviewed); passed+agreed group estimated from its random sample"
+  },
+  "by_reviewer": {
+    "claude": 121,
+    "human": 54
+  },
+  "claude_review": {
+    "rows": 171,
+    "verdicts": {
+      "correct": 100,
+      "wrong_value": 25,
+      "wrong_unit": 25,
+      "needs_human": 11,
+      "wrong_page": 6,
+      "not_reported": 4
+    },
+    "wrong_calls": 60,
+    "wrong_calls_checked_by_human": 39,
+    "human_agreed_same_verdict": 37,
+    "pending_needs_human": 3
+  }
+}

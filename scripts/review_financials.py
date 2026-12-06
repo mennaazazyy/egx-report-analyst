@@ -45,6 +45,7 @@ FIELDS = ["row_id", "verdict", "value_raw", "currency", "scale", "source_file", 
           "llm_value_raw", "llm_currency", "llm_scale", "llm_source_file", "llm_page", "auto_check",
           "review_group", "reviewed_at"]
 HUMAN_GROUPS = ("failed_autocheck", "flagged_second_check", "random_sample")
+STAT_GROUPS = HUMAN_GROUPS + ("auto_verified",)   # auto_verified was later reviewed by Claude, row by row
 SHUFFLE_SEED = 7
 
 
@@ -356,7 +357,7 @@ def stats(df: pd.DataFrame) -> dict:
     rev["group"] = rev["row_id"].map(group_of)
 
     per_group = {}
-    for g in HUMAN_GROUPS:
+    for g in STAT_GROUPS:
         d = rev[rev["group"] == g]
         n = len(d)
         vc = d["verdict"].value_counts().to_dict()
@@ -368,7 +369,7 @@ def stats(df: pd.DataFrame) -> dict:
                                                    for k, v in all_rev.items()),
                         "fully_correct": full, "accuracy_fully_correct": round(full / n, 3) if n else None,
                         "accuracy_value_and_unit": round(value_unit / n, 3) if n else None}
-        if g == "random_sample" and n:
+        if g in ("random_sample", "auto_verified") and n:
             lo, hi = wilson(full, n)
             per_group[g]["ci95_fully_correct"] = [round(lo, 3), round(hi, 3)]
     out["per_group"] = per_group
@@ -382,6 +383,11 @@ def stats(df: pd.DataFrame) -> dict:
             "size": n_auto, "estimated_accuracy": round(p, 3), "ci95": [lo, hi],
             "expected_errors": round((1 - p) * n_auto, 1),
             "expected_errors_ci95": [round((1 - hi) * n_auto, 1), round((1 - lo) * n_auto, 1)]}
+        av = per_group["auto_verified"]
+        if av["reviewed"]:   # the group was later reviewed row by row: check the estimate against reality
+            out["auto_verified_estimate"]["measured_accuracy"] = av["accuracy_fully_correct"]
+            out["auto_verified_estimate"]["measured_on"] = av["reviewed"]
+            out["auto_verified_estimate"]["measured_inside_ci95"] = bool(lo <= av["accuracy_fully_correct"] <= hi)
 
     # second check (Ultra): when it raised a flag, was there really an error? (its precision)
     fl = per_group["flagged_second_check"]
@@ -394,6 +400,16 @@ def stats(df: pd.DataFrame) -> dict:
     # LLM accuracy over ALL drafts, estimated by strata: two groups fully reviewed (exact),
     # passed+agreed (sample + auto) estimated from the sample. Only valid once every group is complete.
     complete = all(per_group[g]["reviewed"] == per_group[g]["size"] for g in HUMAN_GROUPS)
+    # Once auto_verified is reviewed too, every draft has a verdict: accuracy is MEASURED, not estimated.
+    drafts = rev[rev["group"].isin(STAT_GROUPS)]
+    if len(drafts):
+        ok = int((drafts["verdict"] == "correct").sum())
+        lo_m, hi_m = wilson(ok, len(drafts))
+        out["llm_accuracy_all_drafts_measured"] = {
+            "correct": ok, "decided": len(drafts), "of_drafts": drafted, "accuracy": round(ok / len(drafts), 3),
+            "ci95": [round(lo_m, 3), round(hi_m, 3)],
+            "pending_needs_human": drafted - len(drafts),
+            "note": "every drafted row checked against its page (human or Claude); needs_human rows excluded"}
     if complete and rs["reviewed"]:
         n_pa = rs["size"] + n_auto
         exact = per_group["failed_autocheck"]["fully_correct"] + fl["fully_correct"]
@@ -405,7 +421,7 @@ def stats(df: pd.DataFrame) -> dict:
                       "estimated from its random sample"}
 
     # Reviewer split + how often a human upheld Claude's "wrong" calls (Claude's flag precision)
-    out["by_reviewer"] = rev[rev["group"].isin(HUMAN_GROUPS)]["reviewer"].value_counts().to_dict()
+    out["by_reviewer"] = rev[rev["group"].isin(STAT_GROUPS)]["reviewer"].value_counts().to_dict()
     if CLAUDE_REVIEW.exists():
         claude = {r["row_id"]: r for r in csv.DictReader(CLAUDE_REVIEW.open(encoding="utf-8"))}
         human = load_reviews(include_claude=False)
@@ -456,9 +472,11 @@ def print_stats(s: dict) -> None:
               + (f"   +{d['pending_needs_human']} pending" if d["pending_needs_human"] else ""))
     if "auto_verified_estimate" in s:
         a = s["auto_verified_estimate"]
-        print(f"  auto_verified          {a['size']} rows, not reviewed | estimated accuracy {a['estimated_accuracy']:.1%} "
+        print(f"  auto_verified estimate from the sample: {a['estimated_accuracy']:.1%} "
               f"(95% CI {a['ci95'][0]:.1%}–{a['ci95'][1]:.1%}) -> expected errors {a['expected_errors']} "
-              f"(range {a['expected_errors_ci95'][0]}–{a['expected_errors_ci95'][1]})")
+              f"(range {a['expected_errors_ci95'][0]}–{a['expected_errors_ci95'][1]})"
+              + (f" | measured {a['measured_accuracy']:.1%} on {a['measured_on']} rows "
+                 f"({'inside' if a['measured_inside_ci95'] else 'OUTSIDE'} the CI)" if "measured_accuracy" in a else ""))
     if "second_check" in s:
         c = s["second_check"]
         print(f"  second check (Ultra): flags right {c['flag_was_right']}/{c['reviewed']} = {c['precision']:.1%} precision; "
@@ -467,6 +485,10 @@ def print_stats(s: dict) -> None:
         e = s["llm_accuracy_all_drafts_estimate"]
         print(f"  LLM accuracy, all {s['drafted_by_llm']} drafts (stratified estimate): {e['estimate']:.1%} "
               f"(95% CI {e['ci95'][0]:.1%}–{e['ci95'][1]:.1%})")
+    if "llm_accuracy_all_drafts_measured" in s:
+        m = s["llm_accuracy_all_drafts_measured"]
+        print(f"  LLM accuracy, MEASURED: {m['correct']}/{m['decided']} = {m['accuracy']:.1%} "
+              f"(95% CI {m['ci95'][0]:.1%}–{m['ci95'][1]:.1%}); {m['pending_needs_human']} drafts pending")
     if "claude_review" in s:
         c = s["claude_review"]
         print(f"  Claude review: {c['rows']} rows {c['verdicts']} | pending needs_human: {c['pending_needs_human']} | "

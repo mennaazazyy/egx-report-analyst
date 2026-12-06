@@ -7,7 +7,7 @@ Portfolio project for Menna's CV (AI/ML engineer roles; NVIDIA NCP-AAI certified
 Plan doc (phases, data table, eval plan, progress log): https://claude.ai/artifact/CgUmsWZkxJ7Tzs9WTt6fgd
 Repo: https://github.com/mennaazazyy/egx-report-analyst
 
-## Status (Dec 3, 2026)
+## Status (Dec 6, 2026)
 - Phase 0 — data check: DONE. 58 usable English PDFs, ~3,900 pages, 11 companies. See data/manifest.csv.
 - Phase 1 — setup: DONE. venv, Qdrant in Docker, Nemotron 3.5 models, smoke test 5/5, pushed to GitHub.
 - Phase 2 — ingestion + chunking: DONE. 3,539 pages parsed (PyMuPDF; tables via find_tables(), which beat
@@ -21,11 +21,18 @@ Repo: https://github.com/mennaazazyy/egx-report-analyst
   178 drafted, 126 pass auto-checks). Risk-based review (scripts/plan_review.py -> data/review_plan.csv):
   Ultra 550B second-checks passed rows (FY column, full year, + its value must match the claim).
   Groups: failed_autocheck 52, flagged_second_check 3, random_sample 30 (seed 42), auto_verified 93, not_found 35.
-  Review done so far: Menna 7 rows; Claude the other 78 (data/claude_review.csv, reviewer=claude, page images
-  checked): 31 correct, 39 wrong, 8 needs_human. Human answers always override Claude's.
-  NEXT: Menna checks Claude's flags (scripts/review_financials.py --claude-flags: 8 needs_human + 39 wrong), then
-  scripts/build_financials_db.py -> data/financials.csv (verification = human | auto) + .db + extraction_accuracy.json
-  (accuracy per group; Wilson 95% CI from the sample for auto_verified; stratified estimate overall).
+  Review: every drafted row now has a page-image check. Menna answered 54 rows + checked Claude's first 47 flags
+  (agreed with 37/39 of Claude's "wrong" calls). Claude (data/claude_review.csv, reviewer=claude) reviewed the rest,
+  incl. all 93 auto_verified rows: 69 correct, 13 wrong_value, 8 wrong_unit, 3 needs_human. Human answers override.
+  Measured: auto_verified 76.7% (69/90) vs 86.7% estimated from the sample (inside its 70-95% CI);
+  LLM accuracy over all drafts 60.0% measured (105/175) vs 65.5% stratified estimate. Errors: scale (L.E./thousands),
+  total vs attributable profit, standalone vs consolidated (MASR 2024, CIEB), NCI/segment columns.
+  Sanity check src/financials/checks.py: flags >10x jumps between consecutive years (jump_flag column) -> now 0.
+  Build: scripts/build_financials_db.py -> data/financials.csv (166 rows; verification = human | claude) + .db +
+  extraction_accuracy.json. Known false alarm: TMGH 2023 net profit p.7 is a scanned page.
+  NEXT: Menna runs scripts/review_financials.py --claude-flags (24 left: 3 needs_human + 21 wrong), rebuild, Phase 5.
+  Definitions decided: total_equity incl. NCI; net profit = attributable; consolidated statements (FAIT: bank-only,
+  the only ones we have); CIB revenue = net operating income; CIEB revenue = segment-note total.
 
 ## Phase 2 notes (done)
 - src/ingest/parse.py -> pages of heading/text/table elements; src/ingest/chunk.py -> chunk_fixed / chunk_structure.
