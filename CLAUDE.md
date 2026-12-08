@@ -33,6 +33,17 @@ Repo: https://github.com/mennaazazyy/egx-report-analyst
   extraction_accuracy.json. Known false alarm: TMGH 2023 net profit p.7 is a scanned page.
   Definitions decided: total_equity incl. NCI; net profit = attributable; consolidated statements (FAIT: bank-only,
   the only ones we have); CIB revenue = net operating income; CIEB revenue = segment-note total.
+- Phase 5 — agent: DONE (Dec 8, 2026). src/agent/graph.py = explicit LangGraph state machine:
+  plan (JSON: type, tickers, years, SQL, searches) -> retrieve (SQL on financials.db first, then hybrid search;
+  bad SQL -> fixed query built in code) -> check (enough? else re-search, max 2 rounds; arithmetic via safe AST
+  calculator) -> generate (cites [n]; sources list built by code) -> verify (code: every number must match the
+  evidence with rounding/scale tolerance; one rewrite, then a visible warning). Refusals: advice / off_topic /
+  not_covered (code rules back up the LLM: advice regex, years outside 2023-2025).
+  Baseline: src/agent/baseline.py (search top 5 -> answer). CLI: python scripts/ask.py [--baseline] [--trace] "q"
+  (traces in data/traces/, gitignored). Smoke: scripts/agent_smoke.py = 8 questions, NOT for Phase 7 eval:
+  agent 8/8 on two runs (median ~4-5s, max ~27s when it re-searches); baseline 4/8. Unit tests: pytest tests/.
+  Known limits: verify proves a number is IN the evidence, not that it means what the sentence says; report-chunk
+  numbers have no visible scale, so scale errors are only fully caught for table numbers.
 
 ## Phase 2 notes (done)
 - src/ingest/parse.py -> pages of heading/text/table elements; src/ingest/chunk.py -> chunk_fixed / chunk_structure.
@@ -67,6 +78,10 @@ Vector DB: Qdrant (docker compose up -d, port 6333). Settings: src/config.py rea
   If a model breaks: run `python scripts/pick_models.py` (reads live list, tests, writes .env).
 - python.org Python on this Mac has no SSL certs for urllib -> use `requests` (certifi) for HTTP.
 - Use `max_completion_tokens`, not `max_tokens`, with ChatNVIDIA.
+- LangGraph passes a node only the state fields declared in its input type annotation; undeclared keys
+  are silently dropped. Declare every field in src/agent/state.py AgentState.
+- The reranker also returns 422 content-safety false positives; 4xx (not 429) is never retried, search falls
+  back to the RRF order immediately (retries cost ~30s per search).
 - NVIDIA embeddings API: HTTP 422 "content safety screening" false positives on IFRS credit-risk notes.
   src/retrieval/embed.py embed_robust() bisects the batch, embeds flagged chunks as 2 averaged halves, else skips.
   Result: A 11 split / 0 skipped; B 8 split / 2 skipped (ETEL slides). Log: data/processed/emb/<A|B>/flagged.json.

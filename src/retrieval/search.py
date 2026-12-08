@@ -69,6 +69,12 @@ def _rerank(query: str, cands: list[dict], k: int) -> list[dict]:
             ranked = rerank(query, passages)
             return [{**cands[i], "rerank_score": s} for i, s in ranked[:k]]
         except requests.RequestException as e:
+            status = getattr(getattr(e, "response", None), "status_code", None)
+            if status and 400 <= status < 500 and status != 429:
+                # 4xx = this request is rejected (e.g. 422 content-safety false positive on credit-risk
+                # text): retrying sends the same request and fails the same way -> fall back now
+                print(f"    rerank rejected the request (HTTP {status}) -> falling back to fused order")
+                return cands[:k]
             print(f"    rerank failed ({e}); retry {attempt + 1}/3")
             time.sleep(5 * (attempt + 1))
     print("    rerank unavailable -> falling back to fused order")

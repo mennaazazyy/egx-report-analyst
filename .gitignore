@@ -14,3 +14,4 @@ qdrant_storage/
 
 # rebuilt from data/financials.csv by scripts/build_financials_db.py
 data/financials.db
+data/traces/
