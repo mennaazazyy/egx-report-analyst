@@ -1,0 +1,210 @@
+baseline:run1 Q01    2.6s (wait 0.0s) 
+baseline:run1 Q02    1.4s (wait 0.0s) 
+baseline:run1 Q03    1.8s (wait 0.0s) 
+baseline:run1 Q04    1.5s (wait 0.0s) 
+baseline:run1 Q05    1.8s (wait 0.0s) 
+baseline:run1 Q06    3.4s (wait 0.0s) 
+baseline:run1 Q07    1.7s (wait 0.0s) 
+baseline:run1 Q08    1.7s (wait 0.0s) 
+baseline:run1 Q09    1.7s (wait 0.0s) 
+baseline:run1 Q10    1.7s (wait 0.0s) 
+baseline:run1 Q11    1.6s (wait 0.0s) 
+baseline:run1 Q12   40.0s (wait 38.4s) 
+baseline:run1 Q13    3.0s (wait 1.0s) 
+baseline:run1 Q14    1.9s (wait 0.0s) 
+baseline:run1 Q15    1.9s (wait 0.0s) 
+baseline:run1 Q16    1.4s (wait 0.0s) 
+baseline:run1 Q17    1.4s (wait 0.0s) 
+baseline:run1 Q18    2.7s (wait 1.1s) 
+baseline:run1 Q19    1.7s (wait 0.1s) 
+baseline:run1 Q20    1.6s (wait 0.2s) 
+baseline:run1 Q21    2.0s (wait 0.2s) 
+baseline:run1 Q22    1.6s (wait 0.0s) 
+baseline:run1 Q23    2.4s (wait 0.0s) 
+baseline:run1 Q24   39.7s (wait 37.8s) 
+baseline:run1 Q25    2.5s (wait 0.8s) 
+baseline:run1 Q26    1.7s (wait 0.0s) 
+baseline:run1 Q27    2.0s (wait 0.2s) 
+baseline:run1 Q28    2.9s (wait 0.0s) 
+baseline:run1 Q29    2.5s (wait 0.0s) 
+baseline:run1 Q30    2.0s (wait 0.0s) 
+baseline:run1 Q31    1.9s (wait 0.0s) 
+baseline:run1 Q32    2.9s (wait 0.0s) 
+baseline:run1 Q33    2.2s (wait 0.0s) 
+baseline:run1 Q34   17.5s (wait 0.0s) 
+baseline:run1 Q35    1.8s (wait 0.0s) 
+baseline:run1 Q36   21.3s (wait 19.3s) 
+baseline:run1 Q37    2.8s (wait 0.5s) 
+baseline:run1 Q38    2.8s (wait 0.0s) 
+baseline:run1 Q39    2.6s (wait 0.0s) 
+baseline:run1 Q40    1.6s (wait 0.0s) 
+baseline:run1 Q41    1.7s (wait 0.0s) 
+baseline:run1 Q42    1.9s (wait 0.2s) 
+baseline:run1 Q43    1.8s (wait 0.2s) 
+baseline:run1 Q44    2.8s (wait 1.4s) 
+baseline:run1 Q45    2.2s (wait 0.6s) 
+baseline:run1 Q46   18.0s (wait 16.0s) 
+baseline:run1 Q47   20.5s (wait 17.8s) 
+baseline:run1 Q48    2.1s (wait 0.6s) 
+baseline:run1 Q49    2.8s (wait 1.5s) 
+baseline:run1 Q50    2.7s (wait 1.4s) 
+== baseline:run1 finished in 251s
+agent:run1 Q01    4.8s (wait 0.0s) 
+agent:run1 Q02    4.1s (wait 0.0s) 
+agent:run1 Q03    3.3s (wait 0.0s) 
+agent:run1 Q04   11.9s (wait 0.0s) 
+agent:run1 Q05    6.5s (wait 0.0s) 
+agent:run1 Q06    3.3s (wait 0.0s) 
+agent:run1 Q07    3.8s (wait 0.0s) 
+agent:run1 Q08    6.0s (wait 0.0s) 
+agent:run1 Q09   16.4s (wait 6.9s) 
+agent:run1 Q10    4.0s (wait 0.0s) 
+agent:run1 Q11    3.5s (wait 0.0s) 
+agent:run1 Q12    3.9s (wait 0.0s) 
+agent:run1 Q13    3.0s (wait 0.0s) 
+agent:run1 Q14    2.7s (wait 0.0s) 
+agent:run1 Q15    3.5s (wait 0.0s) 
+agent:run1 Q16    6.8s (wait 3.6s) 
+agent:run1 Q17   12.9s (wait 2.6s) 
+agent:run1 Q18    5.1s (wait 0.0s) 
+agent:run1 Q19   17.6s (wait 12.6s) 
+agent:run1 Q20    5.5s (wait 0.4s) 
+agent:run1 Q21    4.8s (wait 1.0s) 
+agent:run1 Q22    4.5s (wait 0.0s) 
+agent:run1 Q23    8.1s (wait 0.0s) 
+agent:run1 Q24    4.5s (wait 0.0s) 
+agent:run1 Q25    4.1s (wait 0.0s) 
+agent:run1 Q26    6.1s (wait 0.5s) 
+agent:run1 Q27   22.4s (wait 0.0s) 
+agent:run1 Q28    4.9s (wait 0.0s) 
+agent:run1 Q29    4.9s (wait 0.0s) 
+agent:run1 Q30    4.8s (wait 0.0s) 
+agent:run1 Q31   10.0s (wait 0.0s) 
+agent:run1 Q32    6.6s (wait 0.0s) 
+agent:run1 Q33    6.1s (wait 0.0s) 
+agent:run1 Q34    7.3s (wait 0.0s) 
+agent:run1 Q35   21.1s (wait 11.6s) 
+agent:run1 Q36   14.2s (wait 3.2s) 
+agent:run1 Q37    8.3s (wait 3.4s) 
+agent:run1 Q38   18.5s (wait 5.6s) 
+agent:run1 Q39   24.7s (wait 0.0s) 
+agent:run1 Q40   17.0s (wait 0.0s) 
+agent:run1 Q41   16.8s (wait 0.0s) 
+    rerank rejected the request (HTTP 422) -> falling back to fused order
+    rerank rejected the request (HTTP 422) -> falling back to fused order
+agent:run1 Q42   38.6s (wait 24.3s) 
+agent:run1 Q43   16.8s (wait 4.9s) 
+agent:run1 Q44   31.8s (wait 16.6s) 
+agent:run1 Q45   18.1s (wait 4.1s) 
+agent:run1 Q46    3.5s (wait 0.0s) refused
+agent:run1 Q47    2.4s (wait 0.0s) refused
+agent:run1 Q48    3.2s (wait 0.0s) refused
+agent:run1 Q49    1.2s (wait 0.0s) refused
+agent:run1 Q50    3.7s (wait 0.0s) 
+== agent:run1 finished in 468s
+guarded:run1 Q01    7.2s (wait 0.0s) 
+guarded:run1 Q02   22.7s (wait 16.2s) 
+guarded:run1 Q03   11.1s (wait 4.1s) 
+guarded:run1 Q04   14.4s (wait 7.3s) 
+guarded:run1 Q05   20.4s (wait 1.0s) 
+guarded:run1 Q06    8.4s (wait 0.0s) 
+guarded:run1 Q07    7.8s (wait 0.0s) 
+guarded:run1 Q08    9.9s (wait 1.1s) 
+guarded:run1 Q09   13.6s (wait 3.4s) 
+guarded:run1 Q10   23.9s (wait 11.8s) 
+guarded:run1 Q11    8.6s (wait 0.0s) 
+guarded:run1 Q12    8.8s (wait 0.0s) 
+guarded:run1 Q13    5.9s (wait 0.0s) 
+guarded:run1 Q14   12.6s (wait 4.5s) 
+guarded:run1 Q15   21.6s (wait 14.8s) 
+guarded:run1 Q16    9.7s (wait 3.5s) 
+guarded:run1 Q17   15.9s (wait 4.5s) 
+guarded:run1 Q18   12.4s (wait 3.2s) 
+guarded:run1 Q19   28.7s (wait 21.2s) 
+guarded:run1 Q20    3.0s (wait 0.7s) refused
+guarded:run1 Q21   14.7s (wait 3.5s) 
+guarded:run1 Q22    9.2s (wait 0.0s) 
+guarded:run1 Q23   13.9s (wait 6.8s) 
+guarded:run1 Q24   19.6s (wait 11.7s) 
+guarded:run1 Q25    9.8s (wait 2.4s) 
+guarded:run1 Q26   11.3s (wait 2.8s) 
+guarded:run1 Q27    8.9s (wait 0.0s) 
+guarded:run1 Q28   23.2s (wait 0.0s) 
+guarded:run1 Q29    6.6s (wait 0.2s) 
+guarded:run1 Q30    9.8s (wait 0.8s) 
+guarded:run1 Q31   13.4s (wait 3.6s) 
+guarded:run1 Q32   13.6s (wait 3.8s) 
+guarded:run1 Q33   27.7s (wait 13.7s) 
+guarded:run1 Q34   12.4s (wait 2.3s) 
+guarded:run1 Q35   40.0s (wait 7.6s) 
+guarded:run1 Q36    0.7s (wait 0.0s) refused
+guarded:run1 Q37    1.9s (wait 1.0s) ERROR Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}
+guarded:run1 Q38   12.0s (wait 5.1s) ERROR Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}
+guarded:run1 Q39    3.4s (wait 3.1s) refused
+guarded:run1 Q40    6.1s (wait 5.2s) ERROR Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}
+guarded:run1 Q41   19.7s (wait 19.4s) refused
+guarded:run1 Q42    1.9s (wait 1.7s) refused
+guarded:run1 Q43    1.1s (wait 0.8s) refused
+guarded:run1 Q44    1.9s (wait 1.7s) refused
+guarded:run1 Q45    1.1s (wait 0.8s) refused
+guarded:run1 Q46    1.0s (wait 0.7s) refused
+guarded:run1 Q47    2.9s (wait 2.7s) refused
+guarded:run1 Q48    6.7s (wait 6.4s) refused
+guarded:run1 Q49    1.1s (wait 0.4s) refused
+guarded:run1 Q50    1.1s (wait 0.9s) refused
+== guarded:run1 finished in 563s
+guarded:run2 Q01    1.6s (wait 1.3s) refused
+guarded:run2 Q02   11.0s (wait 6.8s) ERROR Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}
+guarded:run2 Q03    0.8s (wait 0.0s) refused
+guarded:run2 Q04    0.2s (wait 0.0s) refused
+guarded:run2 Q05    0.3s (wait 0.0s) refused
+guarded:run2 Q06    2.7s (wait 2.4s) refused
+guarded:run2 Q07    4.8s (wait 4.6s) refused
+guarded:run2 Q08   19.7s (wait 19.4s) refused
+guarded:run2 Q09    2.0s (wait 1.7s) refused
+guarded:run2 Q10    1.0s (wait 0.8s) refused
+guarded:run2 Q11    2.0s (wait 1.7s) refused
+guarded:run2 Q12    1.0s (wait 0.8s) refused
+guarded:run2 Q13    1.0s (wait 0.7s) refused
+guarded:run2 Q14    3.0s (wait 2.8s) refused
+guarded:run2 Q15    6.7s (wait 6.4s) refused
+guarded:run2 Q16    0.6s (wait 0.4s) refused
+guarded:run2 Q17    1.7s (wait 1.4s) refused
+guarded:run2 Q18    1.5s (wait 1.3s) refused
+guarded:run2 Q19    7.2s (wait 6.9s) refused
+guarded:run2 Q20    4.1s (wait 3.9s) refused
+guarded:run2 Q21    0.9s (wait 0.6s) refused
+guarded:run2 Q22    0.2s (wait 0.0s) refused
+guarded:run2 Q23    1.4s (wait 1.2s) refused
+guarded:run2 Q24    2.5s (wait 2.3s) refused
+guarded:run2 Q25    4.8s (wait 4.5s) refused
+guarded:run2 Q26   19.8s (wait 19.6s) refused
+guarded:run2 Q27    2.0s (wait 0.9s) refused
+guarded:run2 Q28    0.2s (wait 0.0s) refused
+guarded:run2 Q29    2.1s (wait 1.8s) refused
+guarded:run2 Q30    0.9s (wait 0.7s) refused
+guarded:run2 Q31    2.5s (wait 2.3s) refused
+guarded:run2 Q32    4.5s (wait 4.3s) refused
+guarded:run2 Q33    3.3s (wait 3.1s) refused
+guarded:run2 Q34    1.1s (wait 0.9s) refused
+guarded:run2 Q35    2.1s (wait 1.9s) refused
+guarded:run2 Q36    5.0s (wait 4.0s) refused
+guarded:run2 Q37    6.3s (wait 6.1s) refused
+guarded:run2 Q38    0.5s (wait 0.3s) refused
+guarded:run2 Q39    0.9s (wait 0.7s) refused
+guarded:run2 Q40    0.2s (wait 0.0s) refused
+guarded:run2 Q41    2.5s (wait 2.2s) refused
+guarded:run2 Q42    4.9s (wait 4.6s) refused
+guarded:run2 Q43   19.6s (wait 19.3s) refused
+guarded:run2 Q44    2.0s (wait 1.8s) refused
+guarded:run2 Q45    1.6s (wait 1.3s) refused
+guarded:run2 Q46    1.5s (wait 1.2s) refused
+guarded:run2 Q47    1.0s (wait 0.8s) refused
+guarded:run2 Q48    0.9s (wait 0.7s) refused
+guarded:run2 Q49    3.1s (wait 2.8s) refused
+guarded:run2 Q50    6.6s (wait 6.3s) refused
+== guarded:run2 finished in 178s

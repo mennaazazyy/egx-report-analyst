@@ -1,0 +1,7 @@
+# Phase 7 judge environment (separate from .venv: ragas would upgrade langchain-core 1.8.5 -> 1.9.2)
+# python3 -m venv .venv-eval && .venv-eval/bin/pip install -r requirements-eval.txt
+ragas==0.4.4
+langchain-nvidia-ai-endpoints
+pandas
+certifi
+python-dotenv

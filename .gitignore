@@ -15,3 +15,6 @@ qdrant_storage/
 # rebuilt from data/financials.csv by scripts/build_financials_db.py
 data/financials.db
 data/traces/
+
+# Phase 7: RAGAS judge env (kept separate: ragas would upgrade langchain-core)
+.venv-eval/

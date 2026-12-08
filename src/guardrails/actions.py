@@ -41,9 +41,17 @@ def _chat(model: str, timeout: int, max_tokens: int):
 
 
 async def _ask_json(model: str, prompt: str, timeout: int, max_tokens: int = 300) -> dict:
-    await asyncio.to_thread(emb._limiter.wait)          # shared rate limit; off the event loop
-    msg = await asyncio.wait_for(_chat(model, timeout, max_tokens).ainvoke(prompt), timeout=timeout + 5)
-    return _parse_json(msg.content)
+    for backoff in (*emb.RATE_LIMIT_BACKOFF, None):
+        await asyncio.to_thread(emb._limiter.wait)      # shared rate limit; off the event loop
+        try:
+            msg = await asyncio.wait_for(_chat(model, timeout, max_tokens).ainvoke(prompt), timeout=timeout + 5)
+            return _parse_json(msg.content)
+        except Exception as e:   # retry only HTTP 429: a rate-limit blip must not count as a rail failure
+            if backoff is None or not emb.is_rate_limited(e):
+                raise
+            t0 = time.monotonic()
+            await asyncio.sleep(backoff)
+            emb.log_wait(t0, time.monotonic())
 
 
 async def _run(rail: str, coro_fn, decide) -> dict:

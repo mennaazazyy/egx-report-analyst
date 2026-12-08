@@ -32,8 +32,12 @@ class RateLimiter:
         self.per_minute = per_minute
         self.calls: deque[float] = deque()
         self._lock = threading.Lock()
+        # (start, end) of every wait longer than 50 ms, incl. time queued on the lock; Phase 7 subtracts
+        # the union of these intervals from a question's latency (parallel waits overlap, so not a plain sum)
+        self.waits: deque[tuple[float, float]] = deque(maxlen=5000)
 
     def wait(self) -> None:
+        t0 = time.monotonic()
         with self._lock:
             now = time.monotonic()
             while self.calls and now - self.calls[0] > 60:
@@ -41,9 +45,31 @@ class RateLimiter:
             if len(self.calls) >= self.per_minute:
                 time.sleep(60 - (now - self.calls[0]) + 0.1)
             self.calls.append(time.monotonic())
+        t1 = time.monotonic()
+        if t1 - t0 > 0.05:
+            self.waits.append((t0, t1))
+
+    def waited_since(self, start: float) -> float:
+        """Wall-clock seconds spent waiting for the limiter since `start` (time.monotonic()), overlaps merged."""
+        total, end = 0.0, start
+        for a, b in sorted(w for w in list(self.waits) if w[1] > start):
+            a = max(a, end)
+            if b > a:
+                total, end = total + b - a, b
+        return round(total, 2)
 
 
 _limiter = RateLimiter()
+RATE_LIMIT_BACKOFF = (5, 15, 30)   # seconds before retry 1, 2, 3 after an HTTP 429
+
+
+def is_rate_limited(e: Exception) -> bool:
+    return "429" in str(e) or "Too Many Requests" in str(e)
+
+
+def log_wait(t0: float, t1: float) -> None:
+    """Count a 429 backoff (time.monotonic() interval) as rate-limit waiting in the latency numbers."""
+    _limiter.waits.append((t0, t1))
 
 
 class ContentFiltered(Exception):

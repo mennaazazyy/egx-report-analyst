@@ -49,8 +49,16 @@ def _llm(max_tokens: int = 1500):
 
 
 def llm(prompt: str, max_tokens: int = 1500) -> str:
-    emb._limiter.wait()                       # shared rate limit with embeddings and rerank
-    return _llm(max_tokens).invoke(prompt).content
+    for backoff in (*emb.RATE_LIMIT_BACKOFF, None):
+        emb._limiter.wait()                   # shared rate limit with embeddings and rerank
+        try:
+            return _llm(max_tokens).invoke(prompt).content
+        except Exception as e:                # HTTP 429 (the account limit, e.g. another process on the key)
+            if backoff is None or not emb.is_rate_limited(e):
+                raise
+            t0 = time.monotonic()
+            time.sleep(backoff)
+            emb.log_wait(t0, time.monotonic())
 
 
 def llm_json(prompt: str) -> dict | None:
