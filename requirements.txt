@@ -17,7 +17,8 @@ fastapi>=0.115
 uvicorn>=0.30
 streamlit>=1.38
 # later phases (uncomment when we get there)
-# nemoguardrails>=0.11
 # ragas>=0.2
 # tests
 pytest>=8
+# guardrails (Phase 6)
+nemoguardrails==0.25.0

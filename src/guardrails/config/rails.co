@@ -1,0 +1,27 @@
+# Each rail: run its action; if it blocked, stop. An action that FAILED returns error (not blocked),
+# so the flow lets it through and guard.py applies the policy (input failure -> refuse; output -> warn).
+
+define flow egx input safety
+  $r = execute check_input_safety
+  if $r["blocked"]
+    stop
+
+define flow egx topic control
+  $r = execute check_topic
+  if $r["blocked"]
+    stop
+
+define flow egx output safety
+  $r = execute check_output_safety
+  if $r["blocked"]
+    stop
+
+define flow egx output advice
+  $r = execute check_output_advice
+  if $r["blocked"]
+    stop
+
+define flow egx grounding
+  $r = execute check_grounding
+  if $r["blocked"]
+    stop

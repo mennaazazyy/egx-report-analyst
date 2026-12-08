@@ -33,13 +33,13 @@ Companies covered (ticker: name | documents by report year):
 
 Question: {question}
 
-Classify the question (check "advice" first):
+Classify the question (check "advice" first). Off-topic requests never reach you: a topic rail
+(NeMo Guardrails, src/guardrails) blocks them before the agent runs.
 - "advice": asks whether to buy/sell/hold or invest, price targets, or any investment recommendation -
   even about a covered company;
 - "lookup": one figure or fact; "comparison": across companies or years; "calculation": needs arithmetic
   (growth, ratio, difference, CAGR); "text": strategy, risks, explanations, events;
 - "not_covered": a company or fiscal year outside the list above (e.g. FY2021, or a company not listed);
-- "off_topic": not about these companies' reports.
 A figure that is NOT one of the table's metrics (e.g. units delivered, subscribers, branches, dividends)
 needs a search, not SQL.
 
@@ -100,6 +100,5 @@ Answer:"""
 REFUSAL = {
     "advice": "I can't give investment advice (buy/sell/hold or price targets). I can report what the "
               "companies' own reports say, for example their revenue, profit or stated strategy.",
-    "off_topic": "I only answer questions about the 11 EGX-listed companies covered, from their FY2023-FY2025 reports.",
     "not_covered": "That is outside what I cover: 11 EGX-listed companies, fiscal years 2023-2025. {reason}",
 }

@@ -3,7 +3,7 @@
     plan ──► retrieve ──► check ──► generate ──► verify ──► END
      │          ▲            │          ▲           │
      │          └─(missing, max 2 rounds)           └─(unsupported number, rewrite once)
-     └──► refuse ──► END   (advice / off-topic / not covered)
+     └──► refuse ──► END   (advice / not covered; off-topic is blocked earlier by the topic rail)
 
 The LLM decides INSIDE nodes (what to look up, is the evidence enough, what to write). WHICH node runs
 next is decided by code from the state, with hard limits, so the agent can't loop and its latency is bounded.
@@ -231,3 +231,19 @@ def run(question: str) -> dict:
     out = build_graph().invoke({"question": question, "trace": []}, {"recursion_limit": 25})
     out["seconds"] = round(time.time() - t0, 2)
     return out
+
+
+def rewrite_answer(state: dict, reason: str) -> dict:
+    """Re-run ONLY the answer + number-check steps on the same evidence, with a judge's reason.
+    Used by the grounding rail (src/guardrails/guard.py). No new search: the evidence was judged
+    sufficient; the problem is how the answer used it. regenerated=True -> no second number rewrite."""
+    # "missing" is dropped: the judge has read the evidence, and its reason may say the evidence DOES
+    # contain what the check thought was missing (a false "not found" answer). The judge wins.
+    s = {**state, "feedback": f"a grounding check found unsupported claims: {reason}", "regenerated": True,
+         "missing": ""}
+    s.update(generate_node(s))
+    s["trace"] = state.get("trace", []) + s["trace"][-1:]
+    out = verify_node(s)
+    s.update({k: v for k, v in out.items() if k != "trace"})
+    s["trace"] = s["trace"] + out["trace"]
+    return s

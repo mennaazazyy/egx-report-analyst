@@ -1,0 +1,26 @@
+# NeMo Guardrails config for the EGX agent. NeMo runs ONLY the rails here; the answer comes from
+# src/agent (guard.py calls input rails -> agent -> output rails). Rail models: src/guardrails/actions.py.
+#
+# The dedicated NemoGuard models (nemotron-3.5-content-safety, nemoguard-8b-topic-control,
+# nemotron-safety-guard-8b-v3) were unavailable on this API key on 2026-12-08 (404 / HTTP 500 / timeout),
+# so the rails use an LLM classifier (Lightning) and Ultra as grounding judge.
+# Check them with: python scripts/probe_guard_models.py
+colang_version: "1.0"
+
+models:
+  - type: main            # required by NeMo; never called (dialog rails are off)
+    engine: nim
+    model: nvidia/nemotron-3.5-lightning-30b-a3b
+
+rails:
+  input:
+    parallel: true
+    flows:
+      - egx input safety
+      - egx topic control
+  output:
+    parallel: true
+    flows:
+      - egx output safety
+      - egx output advice
+      - egx grounding

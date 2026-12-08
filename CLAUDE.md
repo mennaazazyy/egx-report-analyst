@@ -44,6 +44,20 @@ Repo: https://github.com/mennaazazyy/egx-report-analyst
   agent 8/8 on two runs (median ~4-5s, max ~27s when it re-searches); baseline 4/8. Unit tests: pytest tests/.
   Known limits: verify proves a number is IN the evidence, not that it means what the sentence says; report-chunk
   numbers have no visible scale, so scale errors are only fully caught for table numbers.
+- Phase 6 — guardrails: DONE (Dec 8, 2026). NeMo Guardrails 0.25 (src/guardrails/config: config.yml + rails.co,
+  Colang 1.0) runs ONLY rails; the agent writes answers. src/guardrails/guard.py guarded_answer():
+  input rails (parallel: input safety, topic control; FAIL CLOSED -> "Safety check unavailable") -> agent ->
+  output rails (parallel: output safety, advice regex in code, grounding judge = Ultra 550B on the CITED evidence;
+  FAIL OPEN with a logged warning). Grounding fails -> rewrite once with the judge's reason (no new search) ->
+  fails again -> "I couldn't confirm this from the sources" + citations. All rail results/failures in the trace.
+  One owner per check: off-topic -> topic rail (removed from planner); advice questions + year scope -> agent;
+  number verification -> agent verify.py. Guard models: LLM classifier (Lightning, GUARD_MODEL env) because the
+  NemoGuard models failed on this key (content-safety-3.5 404, topic-control HTTP 500; safety-guard-v3 timed
+  out, later answered in ~15s) -> scripts/probe_guard_models.py. README must say the guards are LLM-based.
+  Live test scripts/guard_test.py (dev only, not eval): wrong blocks 1/15 good (grounding, EFG risk summary -
+  flips between runs), catches 8/8 bad, 0 rail failures, smoke 7/8 through the guard. CLI: ask.py --guarded.
+  Unit tests: 26 (tests/test_guard_policy.py mocks rails: every policy rule).
+  Latency (sequential test, shared 35 req/min limiter): guarded median ~12s; Ultra judge ~3-5s per answer.
 
 ## Phase 2 notes (done)
 - src/ingest/parse.py -> pages of heading/text/table elements; src/ingest/chunk.py -> chunk_fixed / chunk_structure.
@@ -80,6 +94,10 @@ Vector DB: Qdrant (docker compose up -d, port 6333). Settings: src/config.py rea
 - Use `max_completion_tokens`, not `max_tokens`, with ChatNVIDIA.
 - LangGraph passes a node only the state fields declared in its input type annotation; undeclared keys
   are silently dropped. Declare every field in src/agent/state.py AgentState.
+- Async HTTP (aiohttp, used by ChatNVIDIA.ainvoke in NeMo actions) ignores certifi -> SSL CERTIFICATE_VERIFY_FAILED.
+  src/config.py sets SSL_CERT_FILE=certifi.where(); import src.config before any async call.
+- ChatNVIDIA(max_retries=...) is forwarded to the API as a model parameter -> HTTP 400. Don't pass it.
+- NeMo parallel rails: when one rail stops, the others in the group are cancelled (missing from the log) - not a failure.
 - The reranker also returns 422 content-safety false positives; 4xx (not 429) is never retried, search falls
   back to the RRF order immediately (retries cost ~30s per search).
 - NVIDIA embeddings API: HTTP 422 "content safety screening" false positives on IFRS credit-risk notes.
