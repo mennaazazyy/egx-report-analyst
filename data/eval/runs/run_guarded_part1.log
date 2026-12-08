@@ -1,0 +1,9 @@
+guarded:run1 Q01   12.9s (wait 5.0s) 
+guarded:run1 Q02   73.5s (wait 65.0s) 
+guarded:run1 Q03   33.5s (wait 25.0s) 
+guarded:run1 Q04   51.4s (wait 50.0s) refused
+guarded:run1 Q05   79.9s (wait 70.0s) 
+guarded:run1 Q06   42.9s (wait 35.0s) 
+guarded:run1 Q07   51.3s (wait 50.2s) refused
+guarded:run1 Q08   63.6s (wait 55.0s) 
+guarded:run1 Q09   70.8s (wait 60.0s) 

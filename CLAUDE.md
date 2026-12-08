@@ -58,6 +58,22 @@ Repo: https://github.com/mennaazazyy/egx-report-analyst
   flips between runs), catches 8/8 bad, 0 rail failures, smoke 7/8 through the guard. CLI: ask.py --guarded.
   Unit tests: 26 (tests/test_guard_policy.py mocks rails: every policy rule).
   Latency (sequential test, shared 35 req/min limiter): guarded median ~12s; Ultra judge ~3-5s per answer.
+- Phase 7 — evaluation: DONE except faithfulness (Dec 8, 2026). Results: data/eval/results.md (measured only).
+  50 questions data/eval/questions.csv (scripts/build_eval_set.py; Menna spot-checked 10, all confirmed; Q18 key
+  accepts 83 or 84 branches - reports disagree; Q43 score_rule no_number_called_ebitda, strict).
+  Pipeline: eval_run.py (raw outputs, resumable, --retry-rail-failures) -> eval_score.py (no model calls; re-run
+  after key changes) ; eval_retrieval.py (strict + lenient R@5/MRR) ; eval_judge.py in .venv-eval (RAGAS 0.4.4;
+  separate venv because ragas would upgrade langchain-core). Background chain: scripts/eval_chain.sh.
+  Headline: retrieval R@5 strict A+rerank 0.68 / B+rerank 0.66 (MRR 0.43 / 0.48), rerank +12-14 pts;
+  number accuracy baseline 60% / agent 100% / guarded 100% (30 questions); should-decline 6/10, 9/10, 10/10;
+  guarded run1 vs run2 (19 pairs): 2 outcome changes. Failure modes kept unfixed (test set): Q40 plan-name year
+  "MTP Ambitions 2025" used as FY filter; Q33 why-question answered from SQL only; missing citations Q21/Q38.
+  TODO: faithfulness - test z-ai/glm-5.3-flash vs Mistral on 5 answers (incl. baseline Q43/Q44 hallucinations);
+  use GLM if >=4/5 agree, else Mistral on agent_run1 + guarded_run1 only at <=10 calls/min; check 10 verdicts by hand.
+- Phase 8 — app: IN PROGRESS. src/api/main.py (FastAPI POST /ask {question, mode}, GET /health),
+  app/streamlit_app.py (chat + sources, talks only to API_URL), Dockerfile (one image, data baked in, key from .env),
+  docker-compose.yml (qdrant + api :8000 + ui :8501). Tested in Docker: /health ok, 1 guarded question correct.
+  README skeleton done (CIB manual-download table). TODO: demo GIF, results table in README after faithfulness.
 
 ## Phase 2 notes (done)
 - src/ingest/parse.py -> pages of heading/text/table elements; src/ingest/chunk.py -> chunk_fixed / chunk_structure.
@@ -117,6 +133,12 @@ Vector DB: Qdrant (docker compose up -d, port 6333). Settings: src/config.py rea
 - CIB's site blocks scripted downloads; CIB PDFs were downloaded by hand. Juhayna links are dead (dropped).
 - Excluded files: EFIH 2023/2024 financial statements (scanned), EFIH 2025 annual report (Arabic).
 - data/raw/ (PDFs), .env and .env.* are gitignored — never commit them.
+- NVIDIA key throttling (Dec 8, 2026): after heavy use the ACCOUNT returns HTTP 429 even below 35/min (instant
+  429, no Retry-After). Never run two API-heavy jobs at once on the key. RATE_PER_MINUTE env lowers our limiter
+  (10 worked); agent llm() and guard rails retry 429 (5/15/30 s) and log the back-off as wait time.
+- Mistral Large 4 (judge) always reasons on this API: thinking-off flags are ignored, reasoning_effort "none" /
+  "minimal" -> 400; "low" works (~50 s/call, ~10 min to judge one answer with RAGAS).
+- caffeinate -i keeps the Mac awake for background jobs, but closing the lid still sleeps it.
 
 ## Data
 data/raw/<TICKER>/<year>_<doc_type>.pdf. doc_type in {annual_report, earnings_release, presentation,

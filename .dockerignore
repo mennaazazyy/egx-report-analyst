@@ -1,0 +1,15 @@
+.env
+.env.*
+.venv/
+.venv-eval/
+.git/
+**/__pycache__/
+qdrant_storage/
+data/raw/
+data/eval/
+data/traces/
+data/processed/emb/
+data/processed/extract/
+data/processed/review_pages/
+data/processed/verify/
+data/processed/pages.jsonl

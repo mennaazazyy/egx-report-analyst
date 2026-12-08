@@ -34,7 +34,7 @@ ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(ROOT / ".env")
 EVAL = ROOT / "data" / "eval"
 MODEL = os.getenv("JUDGE_EVAL_MODEL", "mistralai/mistral-large-4-1t-a52b")
-PER_MINUTE = 30
+PER_MINUTE = 10   # Dec 8, 2026: the key was blocked (account-level 429) after heavy use; stay well under
 CONCURRENCY = 6
 ANSWERABLE = {"lookup", "comparison", "text"}
 
@@ -76,14 +76,15 @@ Answer: {answer}
 Return JSON: {{"points": [{{"point": ..., "covered": 0 or 1, "reason": ...}}]}}"""
 
 
-def make_llm():
+def make_llm(model: str = MODEL):
     from openai import AsyncOpenAI
     from ragas.llms import llm_factory
     client = AsyncOpenAI(base_url="https://integrate.api.nvidia.com/v1", api_key=os.environ["NVIDIA_API_KEY"],
                          timeout=600, max_retries=4)
     # Mistral Large 4 on this API always reasons first; "low" effort cuts a call from ~150 s to ~50 s
     # (thinking-off flags are ignored; "none"/"minimal" return HTTP 400). Room for reasoning + JSON.
-    return llm_factory(MODEL, client=client, max_tokens=8000, temperature=0, reasoning_effort="low")
+    extra = {"reasoning_effort": "low"} if model.startswith("mistralai/") else {}
+    return llm_factory(model, client=client, max_tokens=8000, temperature=0, **extra)
 
 
 def evidence_texts(rec: dict) -> list[str]:
@@ -118,25 +119,29 @@ async def judge_one(metric, llm, lim: Limiter, rec: dict, q: dict) -> dict:
     return out
 
 
-def to_judge(run: str, qs: dict) -> list[dict]:
+def to_judge(run: str, qs: dict, only: set | None = None) -> list[dict]:
     recs = [json.loads(l) for l in (EVAL / "runs" / f"{run}.jsonl").read_text().splitlines()]
+    if only is not None:   # judge-agreement test: chosen answers, whatever their type
+        return [r for r in recs if r["qid"] in only and r.get("answer")]
     return [r for r in recs if not r.get("error") and qs[r["qid"]]["type"] in ANSWERABLE
             and not r.get("refused") and not r.get("blocked_by") and r.get("answer")]
 
 
-async def main_async(runs: list[str], test: int | None) -> None:
+async def main_async(runs: list[str], test: int | None, model: str = MODEL, per_minute: int = PER_MINUTE,
+                     picks: dict | None = None, outdir: str = "judge") -> None:
     from ragas.metrics.collections import Faithfulness
     qs = {r["qid"]: r for r in pd.read_csv(EVAL / "questions.csv").to_dict("records")}
-    llm = make_llm()
+    llm = make_llm(model)
     metric = Faithfulness(llm=llm)
-    lim, sem = Limiter(PER_MINUTE), asyncio.Semaphore(CONCURRENCY)
-    (EVAL / "judge").mkdir(exist_ok=True)
+    lim, sem = Limiter(per_minute), asyncio.Semaphore(CONCURRENCY)
+    (EVAL / outdir).mkdir(parents=True, exist_ok=True)
     for run in runs:
-        path = EVAL / "judge" / f"{run}.jsonl"
+        path = EVAL / outdir / f"{run}.jsonl"
         done = {}
         if path.exists() and not test:
             done = {d["qid"]: d for d in map(json.loads, path.read_text().splitlines()) if not d.get("error")}
-        todo = [r for r in to_judge(run, qs) if r["qid"] not in done][: test or None]
+        only = picks.get(run) if picks is not None else None
+        todo = [r for r in to_judge(run, qs, only) if r["qid"] not in done][: test or None]
 
         async def go(r):
             async with sem:
@@ -160,8 +165,19 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", default="baseline_run1,agent_run1,guarded_run1")
     ap.add_argument("--test", type=int)
+    ap.add_argument("--model", default=MODEL)
+    ap.add_argument("--per-minute", type=int, default=PER_MINUTE)
+    ap.add_argument("--picks", help="judge-agreement test: run:qid,run:qid,... (overrides --runs)")
+    ap.add_argument("--outdir", default="judge", help="folder under data/eval/")
     a = ap.parse_args()
-    asyncio.run(main_async(a.runs.split(","), a.test))
+    picks, runs = None, a.runs.split(",")
+    if a.picks:
+        picks = {}
+        for x in a.picks.split(","):
+            run, qid = x.split(":")
+            picks.setdefault(run, set()).add(qid)
+        runs = list(picks)
+    asyncio.run(main_async(runs, a.test, a.model, a.per_minute, picks, a.outdir))
 
 
 if __name__ == "__main__":

@@ -90,7 +90,12 @@ def first_rank(hits: list[dict], relevant: set) -> int | None:
 
 
 def main() -> None:
+    from src.retrieval import embed as emb
     from src.retrieval.search import search
+    # A and B use the same embedding model, so embed each question ONCE and reuse the vector in all 4 setups
+    # (40 embedding calls instead of 160; the reranker still runs per setup: it sees different candidates)
+    vectors, embed_query = {}, emb.embed_query
+    emb.embed_query = lambda q: vectors[q] if q in vectors else vectors.setdefault(q, embed_query(q))
     qs = pd.read_csv(EVAL / "questions.csv")
     qs = qs[qs.type.isin(["lookup", "comparison", "text"])]
     pages_by_ticker: dict[str, list] = {}

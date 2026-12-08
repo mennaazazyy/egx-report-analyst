@@ -1,2 +1,9 @@
-50 facts from 40 questions; lenient adds 97 pages (median 2 relevant pages per fact)
+50 facts from 40 questions; lenient adds 100 pages (median 2 relevant pages per fact)
 A rerank=True: done
+A rerank=False: done
+B rerank=True: done
+B rerank=False: done
+A+rerank   R@5 strict 0.68 lenient 0.78 | MRR strict 0.43 lenient 0.55
+A          R@5 strict 0.56 lenient 0.74 | MRR strict 0.31 lenient 0.46
+B+rerank   R@5 strict 0.66 lenient 0.78 | MRR strict 0.48 lenient 0.62
+B          R@5 strict 0.52 lenient 0.70 | MRR strict 0.34 lenient 0.46

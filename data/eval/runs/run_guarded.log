@@ -1,6 +1,88 @@
-guarded:run1 Q01    7.7s (wait 0.0s) 
-guarded:run1 Q02   84.8s (wait 70.0s) 
-guarded:run1 Q03   81.5s (wait 75.0s) 
-guarded:run1 Q04   51.0s (wait 50.0s) refused
-guarded:run1 Q05   59.5s (wait 55.0s) ERROR Exception: [429] Too Many Requests
+guarded:run1 Q10   18.4s (wait 10.0s) 
+guarded:run1 Q11  148.6s (wait 138.5s) 
+guarded:run1 Q12   51.7s (wait 50.0s) refused
+guarded:run1 Q13   30.0s (wait 23.4s) 
+guarded:run1 Q14   52.9s (wait 50.0s) ERROR Exception: [429] Too Many Requests
 {'status': 429, 'title': 'Too Many Requests'}
+guarded:run1 Q15   63.5s (wait 50.8s) 
+guarded:run1 Q16  107.2s (wait 98.8s) 
+guarded:run1 Q17   73.3s (wait 49.3s) 
+guarded:run1 Q18   80.1s (wait 43.4s) 
+guarded:run1 Q19  142.2s (wait 127.2s) 
+guarded:run1 Q20   86.2s (wait 72.7s) 
+guarded:run1 Q21   88.3s (wait 72.4s) 
+guarded:run1 Q22   77.2s (wait 70.8s) 
+guarded:run1 Q23   44.7s (wait 35.7s) 
+guarded:run1 Q24   91.5s (wait 85.5s) ERROR Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}
+guarded:run1 Q25   60.6s (wait 51.8s) 
+guarded:run1 Q26   34.3s (wait 21.4s) 
+guarded:run1 Q27   97.3s (wait 85.5s) 
+guarded:run1 Q28   53.6s (wait 50.0s) ERROR Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}
+guarded:run1 Q29   93.3s (wait 70.7s) 
+guarded:run1 Q30   53.9s (wait 27.8s) 
+guarded:run1 Q31  109.7s (wait 104.3s) ERROR Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}
+guarded:run1 Q32   72.2s (wait 58.4s) 
+guarded:run1 Q33  139.2s (wait 125.2s) 
+guarded:run1 Q34   69.7s (wait 55.8s) 
+guarded:run1 Q35  126.8s (wait 96.2s) 
+guarded:run1 Q36   90.5s (wait 79.6s) 
+guarded:run1 Q37   84.1s (wait 63.3s) 
+guarded:run1 Q38   84.9s (wait 64.0s) 
+guarded:run1 Q39   61.0s (wait 53.2s) 
+guarded:run1 Q40  153.6s (wait 128.5s) 
+guarded:run1 Q41  116.7s (wait 98.9s) 
+    rerank rejected the request (HTTP 422) -> falling back to fused order
+    rerank rejected the request (HTTP 422) -> falling back to fused order
+guarded:run1 Q42  139.6s (wait 116.9s) 
+guarded:run1 Q43  109.5s (wait 85.4s) 
+guarded:run1 Q44  122.1s (wait 103.4s) 
+guarded:run1 Q45  102.7s (wait 88.8s) 
+guarded:run1 Q46   14.6s (wait 7.8s) refused
+guarded:run1 Q47   52.1s (wait 51.2s) refused
+guarded:run1 Q48   36.0s (wait 25.0s) refused
+guarded:run1 Q49    6.1s (wait 5.0s) refused
+guarded:run1 Q50   24.9s (wait 23.0s) refused
+== guarded:run1 finished in 3017s
+guarded:run2 Q01  125.4s (wait 105.0s) 
+guarded:run2 Q03   75.5s (wait 68.7s) 
+guarded:run2 Q05   59.8s (wait 50.0s) ERROR Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}
+guarded:run2 Q08   29.0s (wait 23.8s) 
+guarded:run2 Q11   60.2s (wait 53.8s) 
+guarded:run2 Q13   60.2s (wait 54.6s) 
+guarded:run2 Q17  108.6s (wait 98.3s) 
+guarded:run2 Q19  102.2s (wait 87.0s) 
+guarded:run2 Q21  105.2s (wait 94.0s) 
+guarded:run2 Q22   18.2s (wait 6.3s) 
+guarded:run2 Q25  103.2s (wait 95.2s) 
+guarded:run2 Q28   82.2s (wait 79.5s) ERROR Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}
+guarded:run2 Q31  114.8s (wait 99.6s) 
+guarded:run2 Q33   51.7s (wait 50.0s) refused
+guarded:run2 Q36   71.4s (wait 50.4s) refused
+guarded:run2 Q40  171.0s (wait 147.5s) 
+guarded:run2 Q43  136.8s (wait 118.3s) 
+guarded:run2 Q44  160.4s (wait 145.7s) 
+guarded:run2 Q46   45.5s (wait 39.6s) refused
+guarded:run2 Q49   51.4s (wait 50.0s) refused
+== guarded:run2 finished in 1734s
+== retry input-rail failures
+guarded:run1 Q04   32.2s (wait 20.0s) 
+guarded:run1 Q07   93.8s (wait 83.3s) 
+guarded:run1 Q12   62.5s (wait 55.9s) 
+guarded:run1 Q14  104.6s (wait 94.6s) 
+guarded:run1 Q24   74.7s (wait 61.0s) 
+guarded:run1 Q28   67.4s (wait 55.8s) 
+guarded:run1 Q31   80.3s (wait 68.0s) 
+guarded:run1 Q47   75.2s (wait 68.5s) refused
+== guarded:run1 finished in 592s
+guarded:run2 Q05  107.0s (wait 98.2s) 
+guarded:run2 Q28   55.7s (wait 50.0s) ERROR Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}
+guarded:run2 Q33   80.8s (wait 70.6s) 
+guarded:run2 Q49   31.9s (wait 30.6s) refused
+== guarded:run2 finished in 276s
+== CHAIN DONE

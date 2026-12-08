@@ -1,0 +1,7 @@
+guarded:run1 Q01   71.9s (wait 65.0s) 
+guarded:run1 Q02   31.9s (wait 25.0s) 
+guarded:run1 Q03   51.4s (wait 50.0s) refused
+guarded:run1 Q04   32.7s (wait 20.0s) 
+guarded:run1 Q05   73.3s (wait 70.0s) ERROR Exception: [429] Too Many Requests
+{'status': 429, 'title': 'Too Many Requests'}
+guarded:run1 Q06   27.9s (wait 20.0s) 

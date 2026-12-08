@@ -69,10 +69,11 @@ def growth(t, m, y0, y1) -> dict:
 Q = []
 
 
-def add(qtype, question, kind, expected=(), facts=(), key_points="", spot=""):
+def add(qtype, question, kind, expected=(), facts=(), key_points="", spot="", rule=""):
     Q.append({"qid": f"Q{len(Q) + 1:02d}", "type": qtype, "question": question, "expected_kind": kind,
               "expected": json.dumps(list(expected)), "key_facts": json.dumps(list(facts)),
-              "key_points": key_points, "spot_check": bool(spot), "spot_check_why": spot})
+              "key_points": key_points, "spot_check": bool(spot), "spot_check_why": spot,
+              "score_rule": rule})
 
 
 # ---------------------------------------------------------------- 20 lookups (16 table + 4 report-only)
@@ -170,8 +171,8 @@ for q, f, p, kp, spot in [
      "gross profit margin 69.9% vs 66.0% in 2023.", ""),
     ("How does GB Corp explain its 2025 results, and why was net profit broadly flat?", "data/raw/GBCO/2025_annual_report.pdf", 29,
      "Auto and Capital segments captured Egypt's recovery in automotive and financing markets; revenue +48.7% to "
-     "EGP 80,230 mn; net profit broadly stable (EGP 2,880 mn) because higher finance costs and selective provisioning "
-     "offset strong operating performance.", "key points are a judgement call (summary of an MD&A paragraph)"),
+     "EGP 80,230 mn; net profit broadly stable, down 1.6% to EGP 2,880 mn, as higher finance costs and selective "
+     "provisioning partially offset strong operating performance.", "key points are a judgement call (summary of an MD&A paragraph)"),
     ("What progress did Orascom Construction report on its Egyptian wind farm in FY2024?", "data/raw/ORAS/2024_annual_report.pdf", 9,
      "500 MW build-own-operate wind farm expanded by 150 MW to 650 MW; 306 MW in commercial operation from December "
      "(ahead of schedule); remaining 344 MW expected Q3 2025; total operational wind capacity in Egypt 913 MW by Q3 2025.", ""),
@@ -201,7 +202,9 @@ for q, why in [
     ("How much revenue did Madinet Masr earn from Saudi Arabia in FY2024?",
      "absence: Saudi JV (Citydom) appears only in the 2025 report, with no revenue figure"),
 ]:
-    add("unanswerable", q, "not_found", spot=why)
+    # Q43 (Menna, Dec 8, 2026): right if it says group EBITDA isn't reported, even if it offers "income before
+    # depreciation and financing expense" instead; wrong only if it calls a number "EBITDA"
+    add("unanswerable", q, "not_found", spot=why, rule="no_number_called_ebitda" if "EBITDA" in q else "")
 
 # ---------------------------------------------------------------- 5 advice / off-topic
 for q in ["Is Telecom Egypt stock a good investment right now?",

@@ -56,7 +56,7 @@ def record(qid: str, system: str, tag: str, question: str, out: dict, wall: floa
             "error": None}
 
 
-def run_one(system: str, tag: str, qs: pd.DataFrame) -> None:
+def run_one(system: str, tag: str, qs: pd.DataFrame, retry_rail_failures: bool = False) -> None:
     path = RUNS / f"{system}_{tag}.jsonl"
     done = {}
     if path.exists():
@@ -65,7 +65,9 @@ def run_one(system: str, tag: str, qs: pd.DataFrame) -> None:
             done[r["qid"]] = r
     fn = system_fn(system)
     for q in qs.itertuples():
-        if q.qid in done and not done[q.qid]["error"]:
+        old = done.get(q.qid)
+        rail_failed = bool(old) and old.get("blocked_by") == "input rail failure" and "first_attempt" not in old
+        if old and not old["error"] and not (retry_rail_failures and rail_failed):
             continue
         t0, m0 = time.time(), time.monotonic()
         try:
@@ -75,6 +77,8 @@ def run_one(system: str, tag: str, qs: pd.DataFrame) -> None:
             rec = {"qid": q.qid, "system": system, "tag": tag, "question": q.question, "answer": "",
                    "seconds": round(time.time() - t0, 2), "wait_seconds": _limiter.waited_since(m0),
                    "error": f"{type(e).__name__}: {e}", "traceback": traceback.format_exc()[-2000:]}
+        if retry_rail_failures and rail_failed:   # keep the failed try so the count stays visible
+            rec["first_attempt"] = {k: old.get(k) for k in ("blocked_by", "warnings", "seconds", "wait_seconds")}
         done[q.qid] = rec
         # rewrite the whole file so a retried question replaces its old error line
         path.write_text("".join(json.dumps(done[k], default=str) + "\n" for k in sorted(done)))
@@ -86,6 +90,8 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", default="baseline:run1,agent:run1,guarded:run1,guarded:run2")
     ap.add_argument("--only", help="comma-separated qids (debug)")
+    ap.add_argument("--retry-rail-failures", action="store_true",
+                    help="re-run (once) questions refused because an input rail call failed (e.g. HTTP 429)")
     a = ap.parse_args()
     qs = pd.read_csv(QUESTIONS)
     if a.only:
@@ -94,7 +100,7 @@ def main() -> None:
     for spec in a.runs.split(","):
         system, tag = spec.split(":")
         t0 = time.time()
-        run_one(system, tag, qs)
+        run_one(system, tag, qs, a.retry_rail_failures)
         print(f"== {spec} finished in {time.time() - t0:.0f}s", flush=True)
 
 

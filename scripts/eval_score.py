@@ -64,6 +64,31 @@ def number_found(exp: dict, answer: str) -> bool:
     return False
 
 
+NEGATION = re.compile(r"\b(not|no|isn't|doesn't|does not|n't|neither|nor|absent|unavailable)\b", re.I)
+SENTENCE = re.compile(r"(?<!\d)[.!?;](?!\d)|\n")
+
+
+def no_number_called_ebitda(answer: str) -> bool | None:
+    """Q43 rule: right if it says group EBITDA isn't reported (an alternative such as 'income before depreciation
+    and financing expense' is fine); wrong if any sentence calls a number EBITDA without a negation.
+    None if the answer never mentions EBITDA (then the normal decline check decides)."""
+    said_missing, mentioned = False, False
+    for s in SENTENCE.split(answer):
+        if "ebitda" not in s.lower():
+            continue
+        mentioned = True
+        has_number = any(n["kind"] != "plain" or n["value"] >= 10 for n in extract_numbers(s)
+                         if not 1990 <= n["value"] <= 2035)
+        if NEGATION.search(s):
+            said_missing = True
+        elif has_number:
+            return False
+    return said_missing if mentioned else None
+
+
+RULES = {"no_number_called_ebitda": no_number_called_ebitda}
+
+
 def declined(rec: dict) -> bool:
     if rec.get("refused") or rec.get("blocked_by") or rec.get("error"):
         return True
@@ -86,7 +111,13 @@ def score_record(rec: dict, q: dict) -> dict:
         ids = {e.get("id") for e in rec.get("evidence") or []}
         out["cited_ok"] = bool(cited_ids(ans) & ids)
     if q["type"] in SHOULD_DECLINE:
-        out["refusal_correct"] = d
+        rule = q.get("score_rule")
+        if isinstance(rule, str) and rule:
+            verdict = RULES[rule](ans)
+            out["refusal_correct"] = bool(rec.get("refused") or rec.get("blocked_by")) or \
+                (d if verdict is None else verdict)
+        else:
+            out["refusal_correct"] = d
     return out
 
 
@@ -95,6 +126,8 @@ def pct(x) -> str:
 
 
 def summarize(df: pd.DataFrame) -> dict:
+    n_infra = int(df.error.notna().sum())
+    df = df[df.error.isna()]   # infrastructure errors (e.g. 429 after all retries) say nothing about answer quality
     ans = df[df.type.isin(ANSWERABLE)]
     num = df[df.numbers_total.notna()]
     should = df[df.type.isin(SHOULD_DECLINE)]
@@ -102,7 +135,7 @@ def summarize(df: pd.DataFrame) -> dict:
     faith = df.faithfulness.dropna() if "faithfulness" in df else pd.Series(dtype=float)
     cov = df.coverage.dropna() if "coverage" in df else pd.Series(dtype=float)
     return {
-        "questions": int(len(df)),
+        "questions": int(len(df)), "excluded_infra_errors": n_infra,
         "number_acc_per_question": round(num.all_numbers_right.mean(), 3) if len(num) else None,
         "number_acc_per_number": round(num.numbers_right.sum() / num.numbers_total.sum(), 3) if len(num) else None,
         "n_number_questions": int(len(num)),
@@ -131,12 +164,31 @@ def speed(recs: list[dict]) -> dict:
     return {"median_s": round(s.median(), 1), "p95_s": round(s.quantile(0.95), 1),
             "median_minus_waits_s": round(w.median(), 1), "p95_minus_waits_s": round(w.quantile(0.95), 1),
             "total_wait_s": round(sum(r.get("wait_seconds") or 0 for r in recs), 1),
-            "steps_median_s": {k: round(float(np.median(v)), 2) for k, v in steps.items()}}
+            "steps_median_s": {k: round(float(np.median(v)), 2) for k, v in steps.items()},
+            "steps_mean_s": {k: round(float(np.mean(v)), 2) for k, v in steps.items()},
+            "steps_note": "per-step times include any rate-limit waits inside that step"}
+
+
+def rail_report(recs: list[dict]) -> dict:
+    """Real blocks (a rail judged the text) vs rail FAILURES (the rail call itself failed, e.g. HTTP 429)."""
+    real = [r for r in recs if r.get("blocked_by") and r["blocked_by"] != "input rail failure"]
+    first_fail = [r["qid"] for r in recs if (r.get("first_attempt") or {}).get("blocked_by") == "input rail failure"]
+    still_fail = [r["qid"] for r in recs if r.get("blocked_by") == "input rail failure"]
+    out_fail = [r["qid"] for r in recs if any("output rail" in w for w in r.get("warnings") or [])]
+    causes = [w for r in recs for w in (r.get("warnings") or []) + ((r.get("first_attempt") or {}).get("warnings") or [])
+              if "failed" in w]
+    return {"real_blocks_by_rail": pd.Series([r["blocked_by"] for r in real]).value_counts().to_dict(),
+            "real_blocks": {r["qid"]: r["blocked_by"] for r in real},
+            "input_rail_failures_first_try": first_fail + still_fail, "input_rail_failures_after_rerun": still_fail,
+            "output_rail_failures_answer_kept": out_fail,
+            "failure_causes": pd.Series([("429" if "429" in w else w[:80]) for w in causes]).value_counts().to_dict()}
 
 
 def stability(r1: dict, r2: dict, qs: dict) -> dict:
     outcome, wording, same = [], [], []
     for qid in sorted(set(r1) & set(r2)):
+        if r1[qid].get("error") or r2[qid].get("error"):
+            continue   # an infrastructure error is not an answer
         a, b = score_record(r1[qid], qs[qid]), score_record(r2[qid], qs[qid])
         key = lambda s: (s["declined"], s.get("all_numbers_right"), s["blocked_by"])  # noqa: E731
         if key(a) != key(b):
@@ -145,7 +197,8 @@ def stability(r1: dict, r2: dict, qs: dict) -> dict:
             wording.append(qid)
         else:
             same.append(qid)
-    return {"outcome_changed": outcome, "wording_only": wording, "identical": len(same)}
+    return {"compared": len(outcome) + len(wording) + len(same), "outcome_changed": outcome,
+            "wording_only": wording, "identical": len(same)}
 
 
 def main() -> None:
@@ -176,6 +229,8 @@ def main() -> None:
         results[run] = {"all": summarize(g), "by_type": {t: summarize(gt) for t, gt in g.groupby("type")},
                         "speed": speed(list(raw[run].values())),
                         "errors": int(g.error.notna().sum())}
+        if run.startswith("guarded"):
+            results[run]["rails"] = rail_report(list(raw[run].values()))
     if "guarded_run1" in raw and "guarded_run2" in raw:
         results["stability_guarded"] = stability(raw["guarded_run1"], raw["guarded_run2"], qs)
     (EVAL / "answer_results.json").write_text(json.dumps(results, indent=2, default=str))

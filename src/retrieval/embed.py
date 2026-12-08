@@ -7,6 +7,7 @@ Why not the langchain wrapper? We need control over two things it hides:
 """
 from __future__ import annotations
 
+import os
 import threading
 import time
 from collections import deque
@@ -17,7 +18,7 @@ import requests
 from src import config
 
 URL = "https://integrate.api.nvidia.com/v1/embeddings"
-MAX_PER_MINUTE = 35          # stay under the ~40/min limit
+MAX_PER_MINUTE = int(os.getenv("RATE_PER_MINUTE", "35"))  # stay under the ~40/min limit; lower it if the account is throttled
 MAX_RETRIES = 6
 
 

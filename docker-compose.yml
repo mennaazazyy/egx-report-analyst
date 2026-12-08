@@ -7,3 +7,28 @@ services:
     volumes:
       - ./qdrant_storage:/qdrant/storage
     restart: unless-stopped
+
+  # Phase 8: `docker compose up -d --build` starts all three; Qdrant alone: `docker compose up -d qdrant`
+  api:
+    build: .
+    container_name: egx-api
+    env_file: .env                 # NVIDIA_API_KEY and model names; never baked into the image
+    environment:
+      QDRANT_URL: http://qdrant:6333
+    ports:
+      - "8000:8000"
+    depends_on:
+      - qdrant
+    restart: unless-stopped
+
+  ui:
+    build: .
+    container_name: egx-ui
+    command: ["streamlit", "run", "app/streamlit_app.py", "--server.port=8501", "--server.address=0.0.0.0"]
+    environment:
+      API_URL: http://api:8000
+    ports:
+      - "8501:8501"
+    depends_on:
+      - api
+    restart: unless-stopped
