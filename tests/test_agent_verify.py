@@ -51,3 +51,26 @@ def test_calculate_safe():
     for bad in ["__import__('os')", "x + 1", "open('f')", "9**9**9", "().__class__"]:
         with pytest.raises(Exception):
             calculate(bad)
+
+
+@pytest.mark.parametrize("text,ids", [
+    ("a [1] b [2, 3]", {1, 2, 3}), ("a [1-3]", {1, 2, 3}), ("a [1–3]", {1, 2, 3}),
+    ("a [1; 4]", {1, 4}), ("a [1, 3-5]", {1, 3, 4, 5}), ("no cites", set()), ("[2-1]", {2, 1}),
+])
+def test_cited_ids(text, ids):
+    from src.agent.verify import cited_ids
+    assert cited_ids(text) == ids
+
+
+def test_range_citation_counts():
+    r = check_answer("Revenue was EGP 8.5 billion and USD 3,254.9 million [1-2].", EV)
+    assert r["ok"] and r["cited"] == [1, 2]
+
+
+def test_facts_without_citation_fail():
+    r = check_answer("Madinet Masr's FY2024 revenue was EGP 8.5 billion.", EV)
+    assert not r["ok"] and r["no_citations"]
+
+
+def test_not_found_needs_no_citation():
+    assert check_answer("The reports do not contain Telecom Egypt's revenue from Brazil.", EV)["ok"]

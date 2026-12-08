@@ -16,7 +16,25 @@ MULT = {"thousand": 1e3, "k": 1e3, "million": 1e6, "mn": 1e6, "m": 1e6, "billion
 SCALE_MULT = {"units": 1.0, "thousands": 1e3, "millions": 1e6, "billions": 1e9}
 NUM = re.compile(r"(?<![\w.])(-?\d[\d,]*(?:\.\d+)?)\s*(%|percent\b|per cent\b|thousand\b|million\b|billion\b|"
                  r"mn\b|bn\b|m\b|b\b|k\b)?", re.I)
-CITE = re.compile(r"\[(\d+(?:\s*,\s*\d+)*)\]")
+# [1] [1, 3] [1-3] [1–3] [1; 2] [1, 3-5]  (ranges are expanded by cited_ids)
+CITE = re.compile(r"\[(\d+(?:\s*[-–—]\s*\d+)?(?:\s*[,;]\s*\d+(?:\s*[-–—]\s*\d+)?)*)\]")
+NOT_FOUND = re.compile(r"(do(es)?|did) not (contain|include|provide|state|mention|disclose|report|cover)|"
+                       r"not (available|found|disclosed|reported|provided|stated|mentioned) in|"
+                       r"no (information|data|mention|figure)|cannot (find|confirm)|could not (find|confirm)|"
+                       r"outside what i cover|can't give investment advice", re.I)
+
+
+def cited_ids(text: str) -> set[int]:
+    """All evidence ids cited in the text; '[2-4]' -> {2, 3, 4}. Ranges are capped at 30 ids."""
+    out: set[int] = set()
+    for group in CITE.findall(text):
+        for part in re.split(r"\s*[,;]\s*", group):
+            ends = [int(x) for x in re.split(r"\s*[-–—]\s*", part) if x]
+            if len(ends) == 2 and 0 < ends[1] - ends[0] <= 30:
+                out.update(range(ends[0], ends[1] + 1))
+            else:
+                out.update(ends)
+    return out
 
 
 def extract_numbers(text: str) -> list[dict]:
@@ -102,7 +120,10 @@ def check_answer(answer: str, evidence: list[dict], question: str = "") -> dict:
     nums = [n for n in extract_numbers(answer) if not is_ignorable(n) and n["value"] not in in_question]
     unsupported = [n["raw"] for n in nums if not supported(n, ev)]
     ids = {e["id"] for e in evidence}
-    cited = {int(x) for g in CITE.findall(answer) for x in g.split(",")}
+    cited = cited_ids(answer)
     bad_cites = sorted(cited - ids)
-    return {"ok": not unsupported and not bad_cites, "numbers_checked": len(nums),
-            "unsupported": unsupported, "bad_citations": bad_cites, "cited": sorted(cited & ids)}
+    # an answer that states facts from evidence must cite it; "not found" / refusal statements need not
+    uncited = bool(evidence) and not (cited & ids) and not NOT_FOUND.search(answer)
+    return {"ok": not unsupported and not bad_cites and not uncited, "numbers_checked": len(nums),
+            "unsupported": unsupported, "bad_citations": bad_cites, "no_citations": uncited,
+            "cited": sorted(cited & ids)}

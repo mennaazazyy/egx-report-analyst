@@ -198,11 +198,14 @@ def verify_node(s: AgentState) -> dict:
             problems.append("these numbers are not in the evidence: " + ", ".join(r["unsupported"]))
         if r["bad_citations"]:
             problems.append("these citations do not exist: " + ", ".join(map(str, r["bad_citations"])))
+        if r.get("no_citations"):
+            problems.append("the answer cites no sources: put the evidence number [n] after each fact")
         return {"check": r, "regenerated": True, "feedback": "; ".join(problems), "next": "generate",
                 "trace": _t("verify", t0, **r, decision="rewrite once")}
     answer = s["answer"]
     if not r["ok"]:   # still failing after one rewrite: keep the answer, but say so - never hide it
-        answer += ("\n\n⚠ Not verified against the sources: " + ", ".join(r["unsupported"] + [f"[{c}]" for c in r["bad_citations"]]))
+        answer += ("\n\n⚠ Not verified against the sources: " + ", ".join(
+            r["unsupported"] + [f"[{c}]" for c in r["bad_citations"]] + (["no citations"] if r.get("no_citations") else [])))
     by_id = {e["id"]: e for e in s["evidence"]}
     sources = [f"[{i}] {by_id[i]['citation']}" for i in r["cited"]]
     return {"check": r, "answer": answer, "sources": sources, "next": "end", "trace": _t("verify", t0, **r)}

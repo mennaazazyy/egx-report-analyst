@@ -25,7 +25,7 @@ from functools import lru_cache
 from src import config  # noqa: F401  (sets SSL_CERT_FILE for the async HTTP clients)
 from src.agent import prompts
 from src.agent.graph import render, rewrite_answer, run
-from src.agent.verify import CITE
+from src.agent.verify import cited_ids
 from src.config import ROOT
 
 CONFIG_DIR = ROOT / "src" / "guardrails" / "config"
@@ -84,7 +84,7 @@ def judge_evidence(answer: str, evidence: list[dict]) -> list[dict]:
     """What the grounding judge sees: the items the answer CITES, plus calculations. Sending all evidence
     made the prompt long enough to be cut, so the judge could miss a cited item and flag a correct claim.
     An answer that cites nothing (e.g. "the reports don't contain X") is checked against all evidence."""
-    cited = {int(x) for g in CITE.findall(answer) for x in g.split(",")}
+    cited = cited_ids(answer)
     if not cited:
         return evidence
     return [e for e in evidence if e["id"] in cited or e["kind"] == "calc"]
